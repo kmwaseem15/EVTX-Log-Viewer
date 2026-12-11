@@ -1,0 +1,14 @@
+# build output and the portable Go toolchain downloaded by Build.bat
+*.exe
+.toolchain/
+# never commit event logs or exports
+*.evtx
+*.zip
+# local / editor files
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+build/icon/icon-1024.png

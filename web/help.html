@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Help Center · EVTX Log Viewer</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="doc.css">
+<script src="doc.js"></script>
+</head>
+<body>
+<header class="dochead">
+  <a class="brand" href="help.html"><img src="favicon.svg" alt="" width="22" height="22"><span>EVTX Log Viewer</span><span class="ver">v4.4.1</span></a>
+  <nav aria-label="Documents"><a href="help.html" aria-current="page">Help</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="acceptable-use.html">Acceptable use</a><a href="security.html">Security</a><a href="notices.html">Notices</a></nav>
+</header>
+<div class="docwrap">
+  <aside class="doctoc" aria-label="On this page"><div class="toch">On this page</div><div class="toc">
+<ul>
+<li><a href="#1-quick-start">1. Quick start</a></li>
+<li><a href="#2-adding-logs">2. Adding logs</a></li>
+<li><a href="#3-the-workspace">3. The workspace</a></li>
+<li><a href="#4-merging-and-pivoting">4. Merging and pivoting</a></li>
+<li><a href="#5-searching-and-filtering">5. Searching and filtering</a></li>
+<li><a href="#6-bookmarks-and-quick-actions">6. Bookmarks and quick actions</a></li>
+<li><a href="#7-exporting-and-sharing">7. Exporting and sharing</a></li>
+<li><a href="#8-time-zone-theme-and-layout">8. Time zone, theme and layout</a></li>
+<li><a href="#9-keyboard-shortcuts">9. Keyboard shortcuts</a></li>
+<li><a href="#10-your-data-and-settings">10. Your data and settings</a></li>
+<li><a href="#11-sessions-and-stopping-the-app">11. Sessions and stopping the app</a></li>
+<li><a href="#12-troubleshooting">12. Troubleshooting</a></li>
+<li><a href="#13-frequently-asked-questions">13. Frequently asked questions</a></li>
+<li><a href="#14-getting-help">14. Getting help</a></li>
+</ul>
+</div>
+</aside>
+  <main class="doc"><h1 id="help-center">Help Center</h1>
+<p><strong>EVTX Log Viewer</strong>: a portable viewer for Windows event logs. Open <code>.evtx</code> files, search and filter them, merge several logs into one timeline, and export what matters. Everything runs on your own computer.</p>
+<h2 id="1-quick-start">1. Quick start</h2>
+<ol>
+<li><strong>Start the app.</strong> Double-click <code>EVTX_Log_Viewer.exe</code>. Nothing is installed and no window opens; your browser opens the viewer on a private local address.</li>
+<li><strong>Add logs.</strong> Click <strong>Add files…</strong> (or press <code>Ctrl+O</code>), or drag <code>.evtx</code> files or <code>.zip</code> archives onto the page. Each log opens in its own tab.</li>
+<li><strong>Find events.</strong> Type in the search box, enter Event IDs, or click a level such as <em>Error</em> in the left pane.</li>
+<li><strong>Correlate.</strong> Click <strong>Merge logs</strong> to view System, Application and Security together on one timeline.</li>
+<li><strong>Finish.</strong> Click the power button, or just close the browser tab; the app stops by itself about 90 seconds later and deletes its temporary files.</li>
+</ol>
+<blockquote>
+<p><strong>System requirements:</strong> Windows 10 (1803 or later), Windows 11 or Windows Server 2016+, 64-bit. A current browser: Edge, Chrome or Firefox. No administrator rights are needed, except to read the <em>live</em> Security log.</p>
+</blockquote>
+<h2 id="2-adding-logs">2. Adding logs</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>How</th>
+<th>Best for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Add files…</strong></td>
+<td>Start page button, the <strong>+</strong> button at the top right, <code>Ctrl+O</code>, or drag and drop</td>
+<td>Most <code>.evtx</code> files and <code>.zip</code> archives</td>
+</tr>
+<tr>
+<td><strong>Read from this PC…</strong></td>
+<td>Start page button, or <strong>+</strong> → <em>Read from this PC…</em></td>
+<td>The live logs of the computer running the app: System, Application, Security, Sysmon, PowerShell…</td>
+</tr>
+<tr>
+<td><strong>Open path…</strong></td>
+<td>Start page button, or <strong>+</strong> → <em>Open path…</em>, then paste a path</td>
+<td>Very large files (read in place, no copy) or a <strong>folder</strong> (adds every <code>.evtx</code> in it)</td>
+</tr>
+<tr>
+<td><strong>Command line</strong></td>
+<td><code>EVTX_Log_Viewer.exe C:\Logs\System.evtx …</code>, or drop files onto the EXE icon</td>
+<td>Opening logs straight from Explorer or scripts</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Zip archives:</strong> every <code>.evtx</code> inside is added as its own tab (up to 256 files, 4 GB each and 8 GB in total). Zips inside zips are not opened.</li>
+<li><strong>Upload size:</strong> files added with <em>Add files…</em> can be up to 8 GB. Use <em>Open path…</em> for anything larger.</li>
+<li><strong>The Security log</strong> of this PC needs the app to run as administrator: right-click the EXE → <em>Run as administrator</em>. As a standard user, <em>Read from this PC</em> loads System and Application and tells you how to add Security.</li>
+<li><strong>Parsing options</strong> (start page → <em>Parsing options</em>):</li>
+<li><em>Resolve rendered messages</em>: shows the same message text as Event Viewer, using the providers installed on this PC. Turn it off to load very large Security logs faster.</li>
+<li><em>Parser</em>: <em>Auto</em> uses the Windows Event Log API and falls back to the built-in parser; or force either one.</li>
+</ul>
+<h2 id="3-the-workspace">3. The workspace</h2>
+<ul>
+<li><strong>Header:</strong> the <strong>+</strong> button adds more logs, the circular arrow resets the session, <strong>Local / UTC</strong> switches the time zone, then theme, help and the power button.</li>
+<li><strong>Tabs:</strong> one per log, named after the file. Double-click a name to rename it; <code>Delete</code> closes the focused tab. Closing a tab frees its memory and deletes its temporary copy.</li>
+<li><strong>Left pane:</strong> log details (events, size, time span, parser), then <strong>Level</strong>, <strong>Top Event IDs</strong>, <strong>Top Providers</strong> and <strong>Top Computers</strong>, with live counts. Click an entry to filter by it. Hide or show the pane with <code>S</code> or <code>Ctrl+K</code>.</li>
+<li><strong>Timeline:</strong> event volume over time, coloured by level. Hover for counts, drag across it to zoom into a time range, and double-click to reset. A marker shows where the selected event sits.</li>
+<li><strong>Event grid:</strong></li>
+<li>Click a column header to sort, drag a header edge to resize, and use <strong>Columns</strong> to show or hide columns.</li>
+<li>Click an Event ID or Record ID to copy it.</li>
+<li>The grid stays smooth with hundreds of thousands of events.</li>
+<li><strong>Details drawer:</strong> press <code>Enter</code> or click an event.</li>
+<li><em>General</em> mirrors Event Viewer.</li>
+<li><em>Details</em> lists every EventData field.</li>
+<li><em>XML</em> shows the full event, with copy buttons.</li>
+</ul>
+<p>Use <code>↑</code>/<code>↓</code> to move through events while the drawer is open.</p>
+<h2 id="4-merging-and-pivoting">4. Merging and pivoting</h2>
+<ul>
+<li><strong>Merge logs</strong> (<code>M</code>) combines any logs into one timeline, ordered by the time each event was created. A coloured <strong>Source</strong> column shows where each event came from. You can add or remove sources later.</li>
+<li><strong>±5 min in all logs</strong> (in the details drawer or the right-click menu) opens a merged timeline around the selected event. This is the quickest way to see what happened in System, Application and Security at the same moment.</li>
+</ul>
+<h2 id="5-searching-and-filtering">5. Searching and filtering</h2>
+<p>All filters combine (AND), apply as you type, and are kept separately for each tab. <strong>Reset filters</strong> (<code>Ctrl+Backspace</code>) clears them.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>You type</th>
+<th>It finds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>logon failure</code></td>
+<td>Events containing <strong>all</strong> the words, in any field, ignoring case</td>
+</tr>
+<tr>
+<td><code>"exact phrase"</code></td>
+<td>The phrase as written</td>
+</tr>
+<tr>
+<td><code>-svchost</code></td>
+<td>Events <strong>without</strong> the word</td>
+</tr>
+<tr>
+<td><code>id:4625</code> · <code>record:1234</code></td>
+<td>An exact Event ID or Record ID</td>
+</tr>
+<tr>
+<td><code>provider:</code> <code>computer:</code> <code>channel:</code> <code>user:</code> <code>task:</code> <code>level:</code> <code>data:</code> <code>msg:</code></td>
+<td>The word in one field only (<code>data:</code> = EventData, <code>msg:</code> = message)</td>
+</tr>
+<tr>
+<td><strong>Event IDs box:</strong> <code>4624, 4625</code> · <code>4600-4700</code> · <code>!4688</code></td>
+<td>Listed IDs · a range · exclude</td>
+</tr>
+<tr>
+<td><strong>Provider / Computer / Channel / User</strong> boxes: <code>Kernel, Disk</code> · <code>!Defender</code></td>
+<td>"Contains"; comma means OR; <code>!</code> excludes</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Time:</strong> the <strong>Any time</strong> chip sets a From/To range, <em>Last hour / 24 h / 7 days</em> of the log, or ±1/±5 minutes around the selected event.</li>
+<li><strong>More filters:</strong> in a narrow window, Provider, Computer, Channel and User move behind <strong>More filters</strong>. Its badge counts the active ones.</li>
+<li><strong>Presets</strong> (next to Reset filters) apply common investigations in one click:</li>
+<li>logon failures (4625), successful logons (4624), special-privilege logons (4672) and account lockouts (4740);</li>
+<li>audit log cleared (1102, 104);</li>
+<li>new services (7045, 4697) and service crashes (7031, 7034);</li>
+<li>scheduled tasks created (4698, 106) and unexpected shutdowns (41, 6008);</li>
+<li>PowerShell script blocks (4104), Sysmon process creation, and errors &amp; critical.</li>
+</ul>
+<p><strong>Save current filters as preset…</strong> stores up to 30 of your own. Presets keep your current time range.</p>
+<h2 id="6-bookmarks-and-quick-actions">6. Bookmarks and quick actions</h2>
+<ul>
+<li><strong>Bookmark</strong> important events with the ☆ at the start of a row, the <code>B</code> key or the drawer's <strong>Bookmark</strong> button. This works in any tab, including merged views.</li>
+<li><strong>Bookmarked</strong> (above the grid) then shows only those events in time order: an incident timeline in a few clicks. Bookmarks last until the session ends.</li>
+<li><strong>Right-click</strong> an event, or press <code>Shift+F10</code> or the Menu key on the selected row, for:</li>
+<li>Open details, Bookmark;</li>
+<li>Only or Hide this Event ID;</li>
+<li>Filter by provider or computer;</li>
+<li>±5 or ±1 min in all logs;</li>
+<li>Copy row as text or Markdown.</li>
+</ul>
+<h2 id="7-exporting-and-sharing">7. Exporting and sharing</h2>
+<p><strong>Export</strong> always uses the current view: the active tab, with its filters and sort order.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>CSV</strong></td>
+<td>Opens cleanly in Excel: source, record, time (UTC), level, Event ID, provider, task, computer, user, EventData, message</td>
+</tr>
+<tr>
+<td><strong>JSON</strong></td>
+<td>Every field, EventData as an object, message and raw XML</td>
+</tr>
+<tr>
+<td><strong>XML</strong></td>
+<td>Event Viewer "Save as XML" layout, with messages</td>
+</tr>
+<tr>
+<td><strong>Copy filtered XML</strong></td>
+<td>The same XML, copied to the clipboard</td>
+</tr>
+<tr>
+<td><strong>Copy as Markdown summary</strong></td>
+<td>Ticket-ready text: logs, filters, count, time span, plus a table of up to 500 events, for Jira, ServiceNow or e-mail</td>
+</tr>
+<tr>
+<td><strong>Copy bookmarked as Markdown</strong></td>
+<td>The same, for your bookmarked events</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Before sharing:</strong> exports can contain user names, computer names, IP addresses and command lines. Filter to what is needed, and review or redact personal data first. See the <a href="privacy.html">Privacy Policy</a>.</p>
+</blockquote>
+<h2 id="8-time-zone-theme-and-layout">8. Time zone, theme and layout</h2>
+<ul>
+<li><strong>Local / UTC:</strong> switches every displayed time. Exports always include UTC.</li>
+<li><strong>Theme:</strong> the half-circle button switches between light and dark.</li>
+<li>Your theme, time zone, columns, column widths, panel layout and presets are remembered between launches.</li>
+</ul>
+<h2 id="9-keyboard-shortcuts">9. Keyboard shortcuts</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Keys</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/</code></td>
+<td>Focus search</td>
+</tr>
+<tr>
+<td><code>↑</code> <code>↓</code> · <code>j</code> <code>k</code></td>
+<td>Move selection</td>
+</tr>
+<tr>
+<td><code>PgUp</code> <code>PgDn</code> · <code>Ctrl+Home</code> <code>Ctrl+End</code></td>
+<td>Page through events · first / last event</td>
+</tr>
+<tr>
+<td><code>Enter</code></td>
+<td>Open event details</td>
+</tr>
+<tr>
+<td><code>Esc</code></td>
+<td>Close details, dialogs and menus</td>
+</tr>
+<tr>
+<td><code>B</code></td>
+<td>Bookmark the selected event</td>
+</tr>
+<tr>
+<td><code>Shift+F10</code> · Menu key</td>
+<td>Actions for the selected event</td>
+</tr>
+<tr>
+<td><code>Alt+1…9</code></td>
+<td>Switch tab</td>
+</tr>
+<tr>
+<td><code>M</code></td>
+<td>Merge logs</td>
+</tr>
+<tr>
+<td><code>Ctrl+O</code></td>
+<td>Add files</td>
+</tr>
+<tr>
+<td><code>Ctrl+Backspace</code></td>
+<td>Reset filters</td>
+</tr>
+<tr>
+<td><code>S</code> · <code>Ctrl+K</code> (also <code>Ctrl+B</code>)</td>
+<td>Hide or show the left pane</td>
+</tr>
+<tr>
+<td><code>?</code></td>
+<td>Help</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="10-your-data-and-settings">10. Your data and settings</h2>
+<ul>
+<li><strong>Logs are never sent anywhere.</strong> The app listens only on your own computer (<code>127.0.0.1</code>) and makes no internet connections.</li>
+<li><strong>Temporary copies</strong> of added logs are kept in <code>%TEMP%\EVTX_Log_Viewer\session-…</code>. They are deleted when you close a tab, reset the session or stop the app.</li>
+<li><strong>Preferences</strong> are stored in <code>%APPDATA%\EVTX_Log_Viewer\prefs.json</code>. Delete this file to restore the defaults.</li>
+<li><strong>Original log files are only read, never changed.</strong></li>
+</ul>
+<p>Details: <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Use</a> · <a href="acceptable-use.html">Acceptable Use</a>.</p>
+<h2 id="11-sessions-and-stopping-the-app">11. Sessions and stopping the app</h2>
+<ul>
+<li><strong>Reset session</strong> (circular arrow) closes every log and filter and frees memory; the app keeps running.</li>
+<li>The <strong>power button</strong> stops the app immediately.</li>
+<li>When the last browser tab closes, the app stops by itself after about <strong>90 seconds</strong>.</li>
+<li>After it has stopped, reloading the old tab cannot bring it back: start the EXE again, which opens a new tab.</li>
+</ul>
+<p><strong>Command-line options</strong> (for troubleshooting or scripts):</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--console</code></td>
+<td>Show a console window with the address and log messages</td>
+</tr>
+<tr>
+<td><code>--port N</code></td>
+<td>Use a fixed port instead of a random one</td>
+</tr>
+<tr>
+<td><code>--no-browser</code></td>
+<td>Do not open the browser automatically</td>
+</tr>
+<tr>
+<td><code>--idle-exit 5m</code></td>
+<td>Stop after this long without an open tab (<code>0</code> = never)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="12-troubleshooting">12. Troubleshooting</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows shows "Windows protected your PC" (SmartScreen)</td>
+<td>The EXE is unsigned. Check its SHA-256 against <code>SHA256SUMS.txt</code> (see the <a href="security.html">Security Policy</a>), then <em>More info → Run anyway</em>, or build it yourself with <code>Build.bat</code>.</td>
+</tr>
+<tr>
+<td>The browser didn't open</td>
+<td>Run with <code>--console</code> and open the address it prints.</td>
+</tr>
+<tr>
+<td>"This page needs a session key"</td>
+<td>The tab has no session (for example, a different browser or a bookmarked address). Double-click the EXE again.</td>
+</tr>
+<tr>
+<td>"EVTX Log Viewer has stopped"</td>
+<td>It was shut down, or stopped after its tab was closed. Start the EXE again.</td>
+</tr>
+<tr>
+<td>Security log: access denied</td>
+<td>Run the EXE as administrator, or export the log with Event Viewer and open the file.</td>
+</tr>
+<tr>
+<td>The Message column shows <code>Name=Value \| …</code></td>
+<td>The provider that writes the message isn't installed on this PC, or messages are turned off. The EventData is still complete.</td>
+</tr>
+<tr>
+<td>Times look shifted</td>
+<td>Check the <strong>Local / UTC</strong> switch.</td>
+</tr>
+<tr>
+<td>A very large file is slow or won't upload</td>
+<td>Use <em>Open path…</em> (no copy). Turn off <em>Resolve rendered messages</em> for very large Security logs.</td>
+</tr>
+<tr>
+<td>Settings aren't remembered</td>
+<td>Make sure <code>%APPDATA%\EVTX_Log_Viewer\</code> is writable.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="13-frequently-asked-questions">13. Frequently asked questions</h2>
+<p><strong>Does the app send my logs or any data anywhere?</strong>
+No. It has no telemetry, no update checks and no internet connections; see the <a href="privacy.html">Privacy Policy</a>.</p>
+<p><strong>Does it change my log files?</strong>
+No. It only reads them. Files added by upload are copied to a temporary folder, which is deleted afterwards.</p>
+<p><strong>Does it work offline?</strong>
+Yes. Everything it needs is inside the EXE.</p>
+<p><strong>Can I use it at work or for clients?</strong>
+Yes, under the open-source licence, provided you are authorised to access the logs. See the <a href="terms.html">Terms of Use</a> and the <a href="acceptable-use.html">Acceptable Use Policy</a>.</p>
+<p><strong>Can it open logs from another computer?</strong>
+Yes. Copy the <code>.evtx</code> files and open them. Messages are rendered with the providers installed on <em>this</em> PC; where a provider is missing, the EventData is shown instead.</p>
+<p><strong>How do I know my download is genuine?</strong>
+Compare its SHA-256 with <code>SHA256SUMS.txt</code> on the official Releases page, or build it yourself from source; the build is reproducible.</p>
+<h2 id="14-getting-help">14. Getting help</h2>
+<ul>
+<li><strong>Questions and bugs:</strong> open an issue on the project's GitHub repository at <a href="https://github.com/kmwaseem15/EVTX-Log-Viewer" target="_blank" rel="noopener noreferrer">github.com/kmwaseem15/EVTX-Log-Viewer</a>. <strong>Never attach real logs or personal data</strong>; use sample logs or describe the problem.</li>
+<li><strong>Security problems:</strong> report them privately; see the <a href="security.html">Security Policy</a>.</li>
+<li><strong>Technical details:</strong> the white paper (<code>guide.html</code>) and the architecture document cover how the app works inside.</li>
+</ul></main>
+</div>
+<footer class="docfoot">© 2026 Khan Waseem and contributors · Open source · <a href="https://github.com/kmwaseem15/EVTX-Log-Viewer" target="_blank" rel="noopener noreferrer">github.com/kmwaseem15/EVTX-Log-Viewer</a> · Runs locally — no data leaves this computer</footer>
+</body>
+</html>

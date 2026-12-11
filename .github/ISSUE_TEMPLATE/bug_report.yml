@@ -1,0 +1,44 @@
+name: Bug report
+description: Something doesn't work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not attach real event logs, exports or screenshots that contain personal or confidential data.** Use sample logs, or describe the events instead.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Shown next to the app name in the header (for example v4.4.1).
+    validations: { required: true }
+  - type: input
+    id: os
+    attributes:
+      label: Windows version and browser
+      placeholder: Windows 11 23H2, Edge 131
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Open a Security.evtx of about 200 MB\n2. Search for ...\n3. ..."
+    validations: { required: true }
+  - type: textarea
+    id: console
+    attributes:
+      label: Console output (optional)
+      description: Start the EXE with `--console` and paste any error lines (remove personal data).
+      render: text
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: I have not included real logs or personal data in this report.
+          required: true

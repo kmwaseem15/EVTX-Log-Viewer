@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs>
+<linearGradient id="Fbg" x1="0" y1="0" x2="256" y2="256" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#232C66"/><stop offset=".55" stop-color="#121842"/><stop offset="1" stop-color="#080B22"/></linearGradient>
+<linearGradient id="Fsh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.25"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="Ft" x1="56" x2="170" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#7DF0FF"/><stop offset="1" stop-color="#38D3F0"/></linearGradient>
+<linearGradient id="Fb" x1="56" x2="170" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#D9C9FF"/><stop offset="1" stop-color="#A98BFF"/></linearGradient>
+<linearGradient id="Ftr" x1="148" x2="176" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient>
+<linearGradient id="Fm" x1="56" x2="168" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#9DB9FF"/><stop offset="1" stop-color="#5A86FF"/></linearGradient>
+<filter id="Fds" filterUnits="userSpaceOnUse" x="0" y="0" width="256" height="256"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#0A1460" flood-opacity=".35"/></filter></defs>
+<rect x="0" y="0" width="256" height="256" rx="60" fill="url(#Fbg)"/>
+<g style="isolation:isolate">
+<g style="mix-blend-mode:screen"><path d="M52 74H78C122 74 126 128 168 128" stroke="url(#Ft)" stroke-width="36" fill="none" stroke-linecap="round"/></g>
+<g style="mix-blend-mode:screen"><path d="M52 128H168" stroke="url(#Fm)" stroke-width="36" fill="none" stroke-linecap="round"/></g>
+<g style="mix-blend-mode:screen"><path d="M52 182H78C122 182 126 128 168 128" stroke="url(#Fb)" stroke-width="36" fill="none" stroke-linecap="round"/></g>
+</g>
+<path d="M148 128H180" stroke="url(#Ftr)" stroke-width="36"/>
+<circle cx="192" cy="128" r="33.1" fill="#fff" />
+<rect x="0" y="0" width="256" height="256" rx="60" fill="url(#Fsh)" style="mix-blend-mode:soft-light"/>
+<path d="M192 128L192.00 105.68A22.32 22.32 0 0 1 211.33 139.16Z" fill="#38D3F0"/><path d="M192 128L211.33 139.16A22.32 22.32 0 0 1 172.67 139.16Z" fill="#A98BFF"/><path d="M192 128L172.67 139.16A22.32 22.32 0 0 1 192.00 105.68Z" fill="#FFB020"/>
+<rect x="1.5" y="1.5" width="253" height="253" rx="58.5" fill="none" stroke="#fff" stroke-opacity="0.22" stroke-width="3"/>
+</svg>

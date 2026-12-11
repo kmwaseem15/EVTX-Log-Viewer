@@ -1,0 +1,38 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write        # create the release
+  id-token: write        # sign the provenance attestation
+  attestations: write    # store it
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24.7"
+      - name: test
+        run: go test -count=1 ./...
+      - name: build (reproducible)
+        env: { GOOS: windows, GOARCH: amd64, CGO_ENABLED: "0" }
+        run: go build -trimpath -buildvcs=false -ldflags "-s -w -H windowsgui" -o EVTX_Log_Viewer.exe .
+      - name: checksums
+        run: sha256sum EVTX_Log_Viewer.exe | tee SHA256SUMS.txt
+      - name: attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: EVTX_Log_Viewer.exe
+      - name: publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" EVTX_Log_Viewer.exe SHA256SUMS.txt \
+            --title "EVTX Log Viewer ${GITHUB_REF_NAME}" \
+            --notes "Portable Windows Event Log viewer. Download **EVTX_Log_Viewer.exe**, check it against **SHA256SUMS.txt**, and double-click it.
+
+          Verify provenance: \`gh attestation verify EVTX_Log_Viewer.exe -R ${GITHUB_REPOSITORY}\`
+          Docs: [Help](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/blob/main/HELP.md) · [Privacy](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/blob/main/PRIVACY.md) · [Security](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/blob/main/SECURITY.md) · License: Apache-2.0" \
+            --verify-tag

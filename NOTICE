@@ -1,0 +1,17 @@
+EVTX Log Viewer
+Copyright 2026 Khan Waseem
+
+Original project: https://github.com/kmwaseem15/EVTX-Log-Viewer
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+Redistributions and derivative works must retain this NOTICE file and the
+copyright notices in the source files (Apache-2.0, section 4).
+
+"EVTX Log Viewer" and its icon identify the original project; see TRADEMARKS.md.
+Modified versions must state that they have been changed and must not present
+themselves as the official release.
+
+This product includes third-party software, credited in THIRD_PARTY_NOTICES.md:
+  - Go standard library and runtime, Copyright 2009 The Go Authors (BSD 3-Clause)
+  - Inter typeface, Copyright 2016 The Inter Project Authors (SIL OFL 1.1)
+  - JetBrains Mono typeface, Copyright 2020 The JetBrains Mono Project Authors (SIL OFL 1.1)

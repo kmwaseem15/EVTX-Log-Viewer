@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EVTX Log Viewer v4 — Technical White Paper</title>
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="tokens.css">
+<script>try{var t=localStorage.getItem("evtx.theme");t=t&&JSON.parse(t);if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+/* White paper — uses the shared design tokens (tokens.css). Print/PDF is always light. */
+*{box-sizing:border-box}
+html{background:var(--color-surface-1)}
+body{margin:0;color:var(--color-text);font-family:var(--font-sans);font-size:var(--text-md);line-height:var(--leading-relaxed);-webkit-font-smoothing:antialiased}
+main{max-width:860px;margin:0 auto;padding:var(--space-16) var(--space-8) var(--space-16)}
+code,pre,kbd{font-family:var(--font-mono);font-size:var(--text-sm)}
+code{background:var(--color-surface-2);border:1px solid var(--color-border);border-radius:var(--radius-xs);padding:1px var(--space-1)}
+pre{background:var(--color-surface-2);color:var(--color-text);border:1px solid var(--color-border);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);overflow:auto;line-height:var(--leading-relaxed)}
+pre code{background:none;border:0;padding:0;color:inherit}
+h1{font-size:var(--text-display);line-height:var(--leading-tight);letter-spacing:-.02em;margin:0 0 var(--space-3)}
+h2{font-size:var(--text-2xl);line-height:var(--leading-tight);letter-spacing:-.015em;margin:var(--space-16) 0 var(--space-3);padding-top:var(--space-4);border-top:1px solid var(--color-border)}
+h3{font-size:var(--text-lg);margin:var(--space-8) 0 var(--space-2)}
+h4{font-size:var(--text-xs);text-transform:uppercase;letter-spacing:var(--tracking-caps);color:var(--color-text-secondary);margin:var(--space-6) 0 var(--space-2)}
+p{margin:0 0 var(--space-3)}
+a{color:var(--color-accent)}
+:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}
+.cover{padding:var(--space-8) 0;border-bottom:1px solid var(--color-border);margin-bottom:var(--space-3)}
+.kicker{font-family:var(--font-mono);font-size:var(--text-sm);font-weight:var(--weight-semibold);letter-spacing:var(--tracking-caps);text-transform:uppercase;color:var(--color-accent);margin-bottom:var(--space-3)}
+.lede{font-size:var(--text-lg);color:var(--color-text-secondary);max-width:680px}
+.meta{display:flex;gap:var(--space-6);flex-wrap:wrap;margin-top:var(--space-6);font-size:var(--text-base);color:var(--color-text-secondary)}
+.meta b{display:block;color:var(--color-text);font-size:var(--text-md)}
+.toc{columns:2;column-gap:var(--space-8);font-size:var(--text-md);margin:var(--space-4) 0 0;padding:0;list-style:none}
+.toc li{break-inside:avoid;padding:var(--space-1) 0}
+.toc a{text-decoration:none;color:var(--color-text)}
+.toc span{color:var(--color-text-tertiary);font-family:var(--font-mono);margin-right:var(--space-2)}
+table{width:100%;border-collapse:collapse;margin:var(--space-2) 0 var(--space-4);font-size:var(--text-base)}
+th,td{text-align:left;padding:var(--space-2) var(--space-3);border-bottom:1px solid var(--color-border);vertical-align:top}
+th{font-size:var(--text-xs);text-transform:uppercase;letter-spacing:.05em;color:var(--color-text-secondary);background:var(--color-surface-2)}
+td code{white-space:nowrap}
+.callout{background:var(--color-callout-info-bg);border-left:3px solid var(--color-accent);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);margin:var(--space-4) 0;font-size:var(--text-md)}
+.callout.warn{background:var(--color-callout-warn-bg);border-left-color:var(--color-sev-warning)}
+.callout b:first-child{display:block;margin-bottom:var(--space-0)}
+figure{margin:var(--space-5) 0 var(--space-6)}
+figure img{width:100%;border-radius:var(--radius-md);border:1px solid var(--color-border);display:block}
+figcaption{font-size:var(--text-sm);color:var(--color-text-secondary);margin-top:var(--space-2)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3);margin:var(--space-3) 0 var(--space-4)}
+.card{border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:var(--space-3) var(--space-4);background:var(--color-surface-1)}
+.card h3{margin:0 0 var(--space-1);font-size:var(--text-md)}
+.card p{margin:0;font-size:var(--text-base);color:var(--color-text-secondary)}
+.diagram{width:100%;height:auto;margin:var(--space-3) 0 var(--space-2);font-family:var(--font-sans);font-size:13px}
+.diagram text{fill:var(--color-text)}
+.diagram .sub{fill:var(--color-text-secondary);font-size:12px}
+.diagram .lbl{fill:var(--color-text-secondary);font-size:11px}
+.diagram .b-outer{fill:var(--color-surface-2);stroke:var(--color-border)}
+.diagram .b-item{fill:var(--color-surface-1);stroke:var(--color-border)}
+.diagram .b-exe{fill:var(--color-callout-info-bg);stroke:var(--color-accent-border)}
+.diagram .b-part{fill:var(--color-surface-1);stroke:var(--color-accent-border)}
+.diagram .arrow{stroke:var(--color-text-secondary)}
+.diagram .arrowhead{fill:var(--color-text-secondary)}
+kbd{border:1px solid var(--color-border-strong);border-bottom-width:2px;border-radius:var(--radius-sm);padding:1px var(--space-1);background:var(--color-surface-1)}
+ol li,ul li{margin-bottom:var(--space-1)}
+.num{font-variant-numeric:tabular-nums;text-align:right}
+@media print{
+  main{padding:0 6px;max-width:none}
+  h2{break-before:page;border-top:0;margin-top:0}
+  .cover{break-after:page;border:0;min-height:90vh}
+  figure,table,pre,.callout,.card{break-inside:avoid}
+  a{color:inherit;text-decoration:none}
+}
+@page{size:A4;margin:16mm 15mm 18mm}
+@media (max-width:700px){.grid2{grid-template-columns:1fr}.toc{columns:1}h1{font-size:var(--text-2xl)}main{padding:var(--space-8) var(--space-4)}}
+</style>
+</head>
+<body>
+<main>
+
+<section class="cover">
+  <div class="kicker">Technical white paper · v4.4</div>
+  <h1>EVTX Log Viewer</h1>
+  <p class="lede">A portable, single-EXE Windows Event Log analyser. Double-click it, and a private web application opens in your browser where you can load System, Application, Security or any other <code>.evtx</code> log, switch between them as tabs, and merge any combination into one timestamp-ordered timeline.</p>
+  <div class="meta">
+    <div><b>Delivery</b>One windowless EXE (~10 MB) built on your PC by Build.bat, no installer</div>
+    <div><b>Runtime</b>Windows 10 / 11 / Server 2016+, x64</div>
+    <div><b>Network</b>127.0.0.1 only, random port</div>
+    <div><b>Dependencies</b>None (no .NET, PowerShell or internet)</div>
+  </div>
+  <ol class="toc">
+    <li><a href="#s1"><span>01</span>What the tool is</a></li>
+    <li><a href="#s2"><span>02</span>Quick start</a></li>
+    <li><a href="#s3"><span>03</span>Using the viewer</a></li>
+    <li><a href="#s4"><span>04</span>Merging logs</a></li>
+    <li><a href="#s5"><span>05</span>Search & filter reference</a></li>
+    <li><a href="#s6"><span>06</span>Architecture</a></li>
+    <li><a href="#s7"><span>07</span>Parsing engines</a></li>
+    <li><a href="#s8"><span>08</span>Query & merge engine</a></li>
+    <li><a href="#s9"><span>09</span>Security model</a></li>
+    <li><a href="#s10"><span>10</span>Performance & validation</a></li>
+    <li><a href="#s11"><span>11</span>Limitations & troubleshooting</a></li>
+    <li><a href="#s12"><span>12</span>Local API, build & package</a></li>
+  </ol>
+</section>
+
+<h2 id="s1">1 · What the tool is</h2>
+<p>EVTX Log Viewer reads Windows Event Log files (<code>.evtx</code>) and presents them in a fast, searchable, browser-based interface. It is built for support and security engineers who receive log bundles from customer machines and need to answer questions such as <i>"what happened on this host between 10:02 and 10:07?"</i> across several logs at once.</p>
+<p>Version 4 replaces the single-file PowerShell edition (v3). The analysis logic is preserved: the same Windows Event Log API that <code>Get-WinEvent</code> uses still parses files and renders messages, Event ID filtering is still an exact numeric match, and the formatted XML copy still carries the rendered message. Everything around it has been rebuilt.</p>
+
+<table>
+<thead><tr><th>Area</th><th>v3 (PowerShell)</th><th>v4 (this release)</th></tr></thead>
+<tbody>
+<tr><td>Delivery</td><td><code>.bat</code> + <code>.ps1</code>, ExecutionPolicy bypass</td><td>One <code>EVTX_Log_Viewer.exe</code>, compiled locally by <code>Build.bat</code> (no SmartScreen prompt), runs without a console window</td></tr>
+<tr><td>Port</td><td>Fixed 8765 (collides with other tools)</td><td>Random free loopback port per launch</td></tr>
+<tr><td>Logs per session</td><td>One; loading another replaced it</td><td>Unlimited; each log is a tab named after its file</td></tr>
+<tr><td>Merge</td><td>—</td><td>Merge any 1…N logs into one timestamp-ordered view with a Source column</td></tr>
+<tr><td>Parsing</td><td>Get-WinEvent, single thread, full JSON to browser</td><td>Windows Event Log API, multi-threaded, plus a built-in BinXML fallback parser</td></tr>
+<tr><td>Scale</td><td>Browser held every record and its XML</td><td>Server-side query engine; browser only fetches visible rows</td></tr>
+<tr><td>Filters</td><td>Text, exact Event ID, level, provider/computer/channel</td><td>All of v3 plus ID lists/ranges/exclusions, multi-level, audit success/failure, user, time range, field search, facets</td></tr>
+<tr><td>Timeline</td><td>—</td><td>Stacked histogram with drag-to-zoom</td></tr>
+<tr><td>Details</td><td>Bottom overlay</td><td>Side drawer with General / Details / XML tabs, keyboard navigation, “±5 min in all logs” pivot</td></tr>
+<tr><td>Inputs</td><td>Upload one <code>.evtx</code></td><td>Upload many, <code>.zip</code> bundles, open by path or folder, live channels from this PC, files dropped on the EXE</td></tr>
+<tr><td>Security</td><td>Open CORS (<code>*</code>), no auth</td><td>Per-session HttpOnly cookie + CSRF token, Host-header check, strict CSP (no inline script), no CORS</td></tr>
+</tbody>
+</table>
+
+<h2 id="s2">2 · Quick start</h2>
+<ol>
+<li>Extract the package and double-click <code>Build.bat</code> (see <a href="#s12">section 12</a>). It compiles <code>EVTX_Log_Viewer.exe</code> on your PC, so SmartScreen will not flag it. After that, copy the EXE anywhere (Desktop, USB stick, a share). Nothing is installed.</li>
+<li>Double-click <code>EVTX_Log_Viewer.exe</code>. Only your browser opens the viewer: the EXE has no window of its own and runs quietly in the background.</li>
+<li>Drop one or more <code>.evtx</code> files (or a <code>.zip</code> of them) anywhere on the page, or click <b>Add files…</b>.</li>
+<li>Each file becomes a tab labelled with its file name. Click a tab (or press <kbd>Alt</kbd>+<kbd>1…9</kbd>) to switch.</li>
+<li>Click <b>Merge logs</b>, choose which logs to combine, and you get one timeline ordered by time.</li>
+<li>To start over without restarting, click the <b>Reset session</b> button (circular arrow, top right; the <b>+</b> button next to it adds more logs): every log, the merged view and all filters are closed and memory is freed.</li>
+<li>When finished, click the power icon, or just close the browser tab: the EXE notices that no tab is connected and exits by itself about 90 seconds later. Temporary files are deleted either way.</li>
+</ol>
+<figure>{{img:empty}}<figcaption>Start screen. Parser options (Auto / Windows API only / built-in only, and message rendering) apply to logs added afterwards.</figcaption></figure>
+<div class="callout"><b>Tip — analysing this machine's own logs</b>Click <b>Read from this PC… → Load System, Application</b> (and <b>Security</b> when the EXE runs as administrator). The live channels are snapshotted through the Windows Event Log API. As a standard user the Security log is simply left out, with a note on how to include it — right-click the EXE → <i>Run as administrator</i>.</div>
+<p>Other ways in: drag <code>.evtx</code> files onto the EXE icon in Explorer (they open at start-up), run <code>EVTX_Log_Viewer.exe C:\Logs\System.evtx C:\Logs\Security.evtx</code>, or use <b>Open path…</b> to read a large file or a whole folder straight from disk without an upload copy.</p>
+
+<h2 id="s3">3 · Using the viewer</h2>
+<figure>{{img:single}}<figcaption>A single-log tab: log facts and facets on the left, filters, timeline and the virtualised event grid on the right.</figcaption></figure>
+
+<h3>Tabs</h3>
+<p>Every loaded log gets a tab with a colour dot, its file name and its event count. While parsing, the tab shows progress. Double-click a tab name to rename it (useful when two hosts both send <code>Security.evtx</code>). The × closes the tab and frees the memory for that log. Each tab remembers its own filters, sort order, scroll position and selection, so hopping between Event Viewer 1, 2 and 3 never loses your place.</p>
+
+<h3>Left panel</h3>
+<p>Hide it for more room with the panel button at the left of the filter bar, or press <kbd>S</kbd> or <kbd>Ctrl</kbd>+<kbd>K</kbd> (<kbd>Ctrl</kbd>+<kbd>B</kbd> also works); the choice is remembered. On narrow windows it opens as an overlay instead (<kbd>Esc</kbd> closes it).</p>
+<ul>
+<li><b>Log</b> — file name, size, event count, first/last timestamp and span, channel, computer(s), provider count, which parser was used, parse time, and whether rendered messages are present. Warnings appear here (for example a “dirty” file copied while in use, or damaged records that were skipped).</li>
+<li><b>Level</b> — Critical, Error, Warning, Information, Verbose with live counts. Click to filter to one level, <kbd>Ctrl</kbd>+click to combine levels. For Security logs, <b>Audit Success</b> / <b>Audit Failure</b> appear as well.</li>
+<li><b>Top Event IDs / Providers / Computers</b> — the most frequent values in the current result with proportional bars. Click to filter; <kbd>Alt</kbd>+click an Event ID to exclude it.</li>
+</ul>
+<p>Level and audit counts are true facets: they are computed with every other filter applied <i>except</i> the level filter itself, so you can always see how many errors you would get before clicking.</p>
+
+<h3>Timeline</h3>
+<p>The histogram above the grid shows event volume over the time span of the current result, stacked by severity (errors red, warnings amber, information blue, verbose grey). Hover for the counts in a bucket, drag across it to zoom into that time range, click a single bar to zoom to it, and double-click to clear. The timeline deliberately ignores the active time range so the context around your selection stays visible. A blue marker shows where the <b>selected event</b> sits in time, and follows as you step through events; when nothing matches, the timeline says so instead of staying blank.</p>
+
+<h3>Event grid</h3>
+<p>Only the rows on screen are rendered, and rows are fetched from the local server in pages of 200, so scrolling through hundreds of thousands of events stays smooth. Click a column header to sort (Time, Level, Event ID, Provider, Task, Computer, User, Record ID, Source); drag a header edge to resize; use <b>Columns</b> to show or hide columns. The Message column shows the rendered message, or the EventData as <code>Name=Value | …</code> when no message is available — the same convention as v3.</p>
+<p><b>Right-click</b> a row (or press <kbd>Shift</kbd>+<kbd>F10</kbd> / the Menu key on the selected row) for quick actions: open details, bookmark, <i>Only / Hide this Event ID</i>, filter by provider or computer, <i>±5 / ±1 min in all logs</i>, and copy the row as text or Markdown. The menu works with the arrow keys.</p>
+<h3>Filter presets</h3>
+<p><b>Presets</b>, next to <b>Reset filters</b>, applies common investigations in one click: logon failures (4625), successful and special-privilege logons (4624, 4672), account lockouts (4740), audit log cleared (1102, 104), new services (7045, 4697), service crashes (7031, 7034), scheduled tasks created (4698, 106), unexpected shutdowns (41, 6008), PowerShell script blocks (4104), Sysmon process creation, and errors &amp; critical. <b>Save current filters as preset…</b> stores your own (up to 30, kept between launches). A preset replaces the filters but keeps the current time range.</p>
+<p>When the window is narrow — or the left pane and the details drawer take room — Provider, Computer, Channel and User fold behind <b>More filters</b>, whose badge counts the active ones, so the grid keeps its height.</p>
+<h3>Bookmarks</h3>
+<p>Click the ☆ at the start of a row, press <kbd>B</kbd>, or use <b>Bookmark</b> in the details drawer to mark key findings — in any log tab or the merged view. <b>Bookmarked</b> above the grid then shows only those events, in time order across logs: an incident timeline in a few clicks. Bookmarks last for the session and are removed with their log.</p>
+
+<h3>Event details</h3>
+<figure>{{img:drawer}}<figcaption>The details drawer. General mirrors Event Viewer's General tab; Details lists every EventData / UserData field; XML shows the full event.</figcaption></figure>
+<ul>
+<li><b>General</b> — rendered message (or EventData when there is none) and the familiar fields: Log name, Source, Event ID, Level, Logged, Task category, User, Computer, Keywords, Opcode, Process/Thread ID, Record ID, Activity ID. Hover a field and click the funnel to filter by it.</li>
+<li><b>Details</b> — every EventData / UserData name and value; search or copy any value with one click.</li>
+<li><b>XML</b> — pretty-printed, syntax-highlighted event XML. <b>Copy XML + Message</b> inserts a <code>&lt;RenderingInfo&gt;&lt;Message&gt;</code> element so the rendered text is never lost (v3 behaviour); <b>Copy original XML</b> copies the event exactly as rendered by Windows.</li>
+</ul>
+<p>Use <kbd>↑</kbd>/<kbd>↓</kbd> (or <kbd>j</kbd>/<kbd>k</kbd>) to walk through events while the drawer follows, and <kbd>Esc</kbd> to close it. The drawer can be resized from its left edge.</p>
+<figure>{{img:xml}}<figcaption>XML tab with the formatted event.</figcaption></figure>
+
+<h3>Exports</h3>
+<p><b>Export</b> always exports the current view — the active tab with its filters and sort order (including merged views):</p>
+<table>
+<thead><tr><th>Format</th><th>Content</th></tr></thead>
+<tbody>
+<tr><td>CSV</td><td>UTF-8 with BOM (opens cleanly in Excel). Source, Record ID, Time (UTC), Level, Audit, Event ID, Provider, Task, Opcode, Computer, Channel, User ID, Keywords, Process/Thread ID, EventData, Message.</td></tr>
+<tr><td>JSON</td><td>Array of objects with all fields, an <code>eventData</code> object, the message and the raw XML.</td></tr>
+<tr><td>XML</td><td>Event Viewer “Save as XML” layout: <code>&lt;Events&gt;</code> containing each event, with <code>&lt;RenderingInfo&gt;</code> carrying the message.</td></tr>
+<tr><td>Copy filtered XML</td><td>Same as XML export, straight to the clipboard (warns above 50,000 events).</td></tr>
+<tr><td>Copy as Markdown summary</td><td>Ticket-ready text for Jira, ServiceNow or e-mail: logs, filters, event count and time span, then a table of Time · Source · Event ID · Level · Provider · Message (first 160 characters), up to 500 rows.</td></tr>
+<tr><td>Copy bookmarked as Markdown</td><td>The same, for the bookmarked events of the current view, in time order.</td></tr>
+</tbody>
+</table>
+<p>File names follow the tab, e.g. <code>Security_filtered.csv</code> or <code>Merged_System+Application+Security.xml</code>. Exports are streamed by the server, so large exports do not load into the browser. If the cached result expired while you worked elsewhere, the server recomputes it, so a download is never an error message saved as a file.</p>
+
+<h3>Time zone and theme</h3>
+<p>The <b>Local / UTC</b> switch changes every timestamp, the timeline axis and the time-range inputs. Times keep the full 100-nanosecond precision of the log in tooltips and in the details drawer. The theme button toggles light and dark. These and the other view settings (columns, widths, side pane, parser) are saved to <code>%APPDATA%\EVTX_Log_Viewer\prefs.json</code> and restored on the next launch — the only file the viewer writes outside its temporary folder.</p>
+<figure>{{img:light}}<figcaption>Light theme.</figcaption></figure>
+
+<h2 id="s4">4 · Merging logs</h2>
+<p>Merging is the core feature of v4. Typical use: a service fails (System), an application crashes (Application) and a logon happens (Security) around the same moment, and you need to see them in one sequence.</p>
+<figure>{{img:merge-modal}}<figcaption>Choose any combination of loaded logs — all of them, two, or even a single one.</figcaption></figure>
+<ol>
+<li>Click <b>Merge logs</b> (or press <kbd>M</kbd>).</li>
+<li>Tick the logs to combine. The dialog shows each log's event count and date range.</li>
+<li>Click <b>Merge</b>. A <b>Merged</b> tab appears after the log tabs.</li>
+</ol>
+<figure>{{img:merged-filter}}<figcaption>Merged view of four logs, filtered to Event IDs <code>1, 4688, 5145, 1040-1042</code>. The Source column and the coloured stripe show which log each row came from.</figcaption></figure>
+<p>In the merged tab, every row carries a colour-coded <b>Source</b> (the file name), and the left panel lists the sources with checkboxes and per-source match counts — untick one to drop it from the timeline instantly. All filters, the timeline, search, sorting and exports work across the merged set exactly as for a single log.</p>
+<h3>Ordering rules</h3>
+<p>Events are ordered by <code>System/TimeCreated/@SystemTime</code> at full 100 ns precision. Ties (several events in the same instant) are broken by source order, then by Event Record ID, so the order is deterministic and identical between runs and exports. All logs are compared in UTC internally, so logs from machines in different time zones line up correctly.</p>
+<h3>Pivot: ±5 minutes around an event</h3>
+<figure>{{img:pivot}}<figcaption>“±5 min in all logs” from a Sysmon event: the merged view opens on that time window with the event selected.</figcaption></figure>
+<p>In any event's details, <b>±5 min in all logs</b> (or <b>±1 min</b>) opens the merged view containing every loaded log, restricted to that window, scrolled to and selecting the same event. It is the fastest way to answer “what else happened at that moment?”.</p>
+
+<h2 id="s5">5 · Search &amp; filter reference</h2>
+<p>All filters are combined with AND and apply as you type. Each tab keeps its own filter set. <b>Reset filters</b> (or <kbd>Ctrl</kbd>+<kbd>Backspace</kbd>) clears every filter on the current tab; it lights up whenever a filter is active.</p>
+<table>
+<thead><tr><th>Control</th><th>Syntax</th><th>Behaviour</th></tr></thead>
+<tbody>
+<tr><td>Search</td><td><code>logon failure</code></td><td>Every word must appear somewhere: message, EventData names and values, provider, computer, channel, user, task, opcode, keywords, level. Case-insensitive.</td></tr>
+<tr><td></td><td><code>"exact phrase"</code></td><td>Phrase kept together.</td></tr>
+<tr><td></td><td><code>-svchost</code></td><td>Excludes events containing the word.</td></tr>
+<tr><td></td><td><code>id:4625</code> <code>record:1234</code></td><td>Exact Event ID / Record ID.</td></tr>
+<tr><td></td><td><code>provider:</code> <code>computer:</code> <code>channel:</code> <code>user:</code> <code>task:</code> <code>level:</code> <code>data:</code> <code>msg:</code></td><td>Restrict a word to one field. <code>data:</code> searches EventData only, <code>msg:</code> the rendered message only.</td></tr>
+<tr><td></td><td>numbers</td><td>A bare number also matches Event ID or Record ID exactly.</td></tr>
+<tr><td>Event IDs</td><td><code>4624</code></td><td>Exact numeric match (v3 semantics — 4624 never matches 14624).</td></tr>
+<tr><td></td><td><code>4624, 4625, 4634</code></td><td>Any of the listed IDs.</td></tr>
+<tr><td></td><td><code>4600-4700</code></td><td>Inclusive range.</td></tr>
+<tr><td></td><td><code>!4688</code> or <code>-4688</code></td><td>Exclude. Exclusions alone mean “everything except”.</td></tr>
+<tr><td>Provider / Computer / Channel / User SID</td><td><code>Kernel, Disk</code> · <code>!Defender</code></td><td>“Contains”, case-insensitive. Comma means OR; prefix <code>!</code> excludes.</td></tr>
+<tr><td>Level panel</td><td>click · <kbd>Ctrl</kbd>+click</td><td>One level · several levels. Level 0 (LogAlways) counts as Information, as in Event Viewer.</td></tr>
+<tr><td>Audit</td><td>click</td><td>Audit Success (keyword <code>0x0020…</code>) or Audit Failure (<code>0x0010…</code>).</td></tr>
+<tr><td>Time</td><td>chip · timeline drag</td><td>From/To in the selected time zone, presets for the last hour / 24 h / 7 days of the log, or ±1 / ±5 min around the selected event.</td></tr>
+</tbody>
+</table>
+<figure>{{img:search}}<figcaption>Search <code>powershell -conhost</code> in a Sysmon log with matches highlighted in the grid and in the details.</figcaption></figure>
+<h4>Keyboard</h4>
+<table>
+<tbody>
+<tr><td><kbd>/</kbd></td><td>Focus search</td><td><kbd>Alt</kbd>+<kbd>1…9</kbd></td><td>Switch tab</td></tr>
+<tr><td><kbd>↑</kbd> <kbd>↓</kbd> <kbd>j</kbd> <kbd>k</kbd></td><td>Move selection</td><td><kbd>PgUp</kbd> <kbd>PgDn</kbd></td><td>Page through events</td></tr>
+<tr><td><kbd>Enter</kbd></td><td>Open details</td><td><kbd>Esc</kbd></td><td>Close details / dialog</td></tr>
+<tr><td><kbd>M</kbd></td><td>Merge logs</td><td><kbd>Ctrl</kbd>+<kbd>O</kbd></td><td>Add log files</td></tr>
+<tr><td><kbd>?</kbd></td><td>Help</td><td><kbd>Ctrl</kbd>+<kbd>Backspace</kbd></td><td>Reset filters</td></tr>
+<tr><td><kbd>S</kbd> · <kbd>Ctrl</kbd>+<kbd>K</kbd></td><td>Hide / show left pane (also <kbd>Ctrl</kbd>+<kbd>B</kbd>)</td><td></td><td></td></tr>
+</tbody>
+</table>
+
+<h2 id="s6">6 · Architecture</h2>
+<p>The EXE is a self-contained Go program. It contains the HTTP server, both parsers, the query engine and the complete web UI (HTML, CSS, JavaScript, fonts and this guide) embedded with <code>go:embed</code>. The browser is only a display surface.</p>
+<svg class="diagram" viewBox="0 0 820 330" xmlns="http://www.w3.org/2000/svg" >
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrowhead" d="M0 0L10 5L0 10z"/></marker></defs>
+  <rect x="10" y="20" width="230" height="290" rx="14" class="b-outer"/>
+  <text x="26" y="46" font-weight="700">Browser tab</text>
+  <text x="26" y="64" class="sub">http://127.0.0.1:&lt;random&gt;</text>
+  <rect x="26" y="80" width="198" height="40" rx="8" class="b-item"/><text x="38" y="105">Tabs · merge · filters</text>
+  <rect x="26" y="130" width="198" height="40" rx="8" class="b-item"/><text x="38" y="155">Virtual grid (visible rows)</text>
+  <rect x="26" y="180" width="198" height="40" rx="8" class="b-item"/><text x="38" y="205">Timeline · facets</text>
+  <rect x="26" y="230" width="198" height="40" rx="8" class="b-item"/><text x="38" y="255">Details drawer · exports</text>
+  <rect x="300" y="20" width="510" height="290" rx="14" class="b-exe"/>
+  <text x="316" y="46" font-weight="700">EVTX_Log_Viewer.exe (single process)</text>
+  <rect x="316" y="62" width="150" height="62" rx="8" class="b-part"/><text x="328" y="86" font-weight="600">HTTP server</text><text x="328" y="104" class="sub">key + Host check</text>
+  <rect x="486" y="62" width="150" height="62" rx="8" class="b-part"/><text x="498" y="86" font-weight="600">Query engine</text><text x="498" y="104" class="sub">filter · merge · sort</text>
+  <rect x="656" y="62" width="138" height="62" rx="8" class="b-part"/><text x="668" y="86" font-weight="600">Result cache</text><text x="668" y="104" class="sub">LRU, paged rows</text>
+  <rect x="316" y="146" width="320" height="62" rx="8" class="b-part"/><text x="328" y="170" font-weight="600">In-memory event store</text><text x="328" y="188" class="sub">compact records per log · interned strings</text>
+  <rect x="656" y="146" width="138" height="62" rx="8" class="b-part"/><text x="668" y="170" font-weight="600">XML spill file</text><text x="668" y="188" class="sub">%TEMP%, per log</text>
+  <rect x="316" y="230" width="230" height="62" rx="8" class="b-part"/><text x="328" y="254" font-weight="600">Windows Event Log API</text><text x="328" y="272" class="sub">wevtapi.dll · messages</text>
+  <rect x="564" y="230" width="230" height="62" rx="8" class="b-part"/><text x="576" y="254" font-weight="600">Built-in BinXML parser</text><text x="576" y="272" class="sub">pure Go · fallback</text>
+  <path d="M240 120 H310" class="arrow" stroke-width="1.6" marker-end="url(#ar)"/><text x="248" y="112" class="lbl">JSON API</text>
+  <path d="M466 93 H482" class="arrow" stroke-width="1.6" marker-end="url(#ar)"/>
+  <path d="M636 93 H652" class="arrow" stroke-width="1.6" marker-end="url(#ar)"/>
+  <path d="M561 124 V142" class="arrow" stroke-width="1.6" marker-end="url(#ar)"/>
+  <path d="M636 177 H652" class="arrow" stroke-width="1.6" marker-end="url(#ar)"/>
+  <path d="M431 230 V212" class="arrow" stroke-width="1.6" marker-end="url(#ar)"/>
+  <path d="M679 230 L560 212" class="arrow" stroke-width="1.6" marker-end="url(#ar)"/>
+</svg>
+<h3>Design system</h3>
+<p>The interface is built on one token file, <code>web/tokens.css</code>, which defines every colour, font, size, spacing step (4px grid), radius, shadow and timing as a semantic CSS custom property. Every page uses those tokens: the viewer, the dialogs, the stopped and error screens, and this document. Light and dark themes follow the Windows setting until you pick one; the choice is remembered and applied live to every open tab. Printing always uses the light theme. One shared module, <code>web/ui.js</code>, provides theme switching, toasts, dialogs and keyboard shortcuts.</p>
+<p>Accessibility targets WCAG 2.2 AA. All text meets 4.5:1 contrast and interactive control edges meet 3:1, in both themes. There is a single visible focus ring and full keyboard operation. Log tabs, details tabs and dialogs follow the WAI-ARIA tabs and dialog patterns (arrow keys, focus trap, Esc, focus return), status messages are announced to screen readers, animations stop under <i>Reduce motion</i>, and touch screens get 44px targets. A developer-only style guide at <code>/styleguide.html</code> (not linked in the app) shows every token and component in both themes.</p>
+<h3>Lifecycle</h3>
+<ol>
+<li><b>Start</b> — the EXE creates <code>%TEMP%\EVTX_Log_Viewer\session-&lt;pid&gt;-&lt;id&gt;</code>, removes session folders left by runs that are no longer running (checked by process ID; any folder older than 12 hours regardless), generates a 128-bit random session key and a separate 128-bit request token, and binds <code>127.0.0.1:0</code> so Windows assigns a free port.</li>
+<li><b>Open</b> — it opens the default browser at <code>http://127.0.0.1:&lt;port&gt;/?k=&lt;key&gt;</code>. The server checks the key, stores it in an <code>HttpOnly</code>, <code>SameSite=Strict</code> cookie and redirects to a clean <code>/</code>, so the key leaves the address bar and history and is never readable by page script. The page then fetches the request token from <code>/api/session</code>.</li>
+<li><b>Ingest</b> — an uploaded file is streamed to the session folder; a path or channel is read in place. Parsing runs in the background (two logs at a time), and the tab shows progress.</li>
+<li><b>Analyse</b> — every filter change sends one query; the server returns counts, facets, the histogram and the first 400 rows. Further rows are fetched as you scroll.</li>
+<li><b>Stop</b> — the in-app power button, or the last browser tab staying closed for 90 seconds, stops the server. Each open tab holds one lightweight Server-Sent Events connection; unlike timers, these are not throttled in background tabs, so a tab you are not looking at keeps the session alive, and refreshing the page reconnects within seconds. Shutdown closes and deletes spill files and uploaded copies, and removes the session folder.</li>
+</ol>
+<h3>Memory model</h3>
+<p>Each event is held as a compact record: numeric fields (level, Event ID, record ID, 100 ns timestamp), interned strings for repetitive values (provider, computer, channel, user, field names), EventData values and the rendered message. The full event XML is not kept in RAM; it is written once to a per-log spill file and read back only for the details drawer and exports. Measured footprint is roughly 1 KB per event without messages (≈290 MB for 300,000 events); rendered messages add their own length.</p>
+
+<h2 id="s7">7 · Parsing engines</h2>
+<p>Each log is parsed by one of two engines. The default <b>Auto</b> mode uses the Windows API and falls back to the built-in parser automatically; the choice can be forced on the start screen.</p>
+<div class="grid2">
+  <div class="card"><h3>Windows Event Log API</h3><p>Same engine as Event Viewer and <code>Get-WinEvent</code>. Produces rendered messages using provider metadata installed on this PC. Required for live channels.</p></div>
+  <div class="card"><h3>Built-in BinXML parser</h3><p>Pure Go implementation of the EVTX format. Works on any file Windows refuses, never needs providers, and runs on non-Windows hosts. EventData only — no message text.</p></div>
+</div>
+<h3>Windows Event Log API path</h3>
+<ol>
+<li><code>EvtQuery(NULL, path, "*", EvtQueryFilePath | EvtQueryForwardDirection | EvtQueryTolerateQueryErrors)</code> opens the file (<code>EvtQueryChannelPath</code>, newest-first, for live channels).</li>
+<li>A reader thread pulls handles with <code>EvtNext</code> in batches of 256 and hands them to up to 8 worker threads.</li>
+<li>Each worker calls <code>EvtRender(…, EvtRenderEventXml)</code> for the XML, opens publisher metadata once per provider with <code>EvtOpenPublisherMetadata</code>, and resolves the message with <code>EvtFormatMessage(…, EvtFormatMessageEvent)</code>. Partially resolved messages (<code>ERROR_EVT_UNRESOLVED_VALUE_INSERT</code>) are kept.</li>
+<li>Progress uses <code>EvtGetLogInfo(EvtLogNumberOfLogRecords)</code>. Live channels can be enumerated with <code>EvtOpenChannelEnum</code>.</li>
+</ol>
+<p>This is the work <code>Get-WinEvent</code> did in v3, without the PowerShell pipeline and per-object conversion, and spread across worker threads.</p>
+<h3>Built-in BinXML parser</h3>
+<p>An EVTX file is a 4 KB file header followed by independent 64 KB chunks. Each chunk has its own string table and template table, then event records. Each record holds a record ID, a write timestamp and a <b>Binary XML</b> token stream. The parser implements:</p>
+<ul>
+<li>File and chunk headers (<code>ElfFile</code> / <code>ElfChnk</code> signatures). Chunks are found by scanning the file, not by trusting the header's chunk count, so dirty or truncated copies of live logs still yield every intact chunk.</li>
+<li>All BinXML tokens: fragment headers, template instances (inline and back-referenced definitions), elements with attribute lists, values, normal and optional substitutions, CDATA, character and entity references.</li>
+<li>Every substitution value type: strings (UTF-16 / ANSI), signed and unsigned integers, floats, booleans, binary, GUID, SizeT, FILETIME, SYSTEMTIME, SID, HexInt32/64, nested BinXML, and arrays of each.</li>
+<li>Output formatting identical to <code>EvtRender</code>: single-quoted attributes, <code>{GUID}</code> upper case, SIDs as <code>S-1-5-…</code>, hex as <code>0x3e7</code>, timestamps as <code>2024-01-02T03:04:05.1234567Z</code>, binary as upper-case hex.</li>
+<li>Robustness: each chunk is decoded independently on all CPU cores; a damaged record is skipped and counted (shown in the Log panel) without aborting the file; the parser resynchronises on the next record signature.</li>
+</ul>
+<h3>Normalisation</h3>
+<p>Both engines produce event XML, which a purpose-built, allocation-light XML reader turns into the event record: System fields, every <code>EventData/Data</code> (unnamed values become <code>Data[1]</code>, <code>Data[2]</code>… as Event Viewer shows them), <code>Binary</code> and other EventData children, and all <code>UserData</code> leaves. Level 0 is shown as Information; keywords <code>0x0020000000000000</code> / <code>0x0010000000000000</code> mark Audit Success / Failure.</p>
+
+<h2 id="s8">8 · Query &amp; merge engine</h2>
+<p>A query is a JSON document: the log IDs of the tab (one for a log tab, several for the merged tab), the filters and the sort. Execution:</p>
+<ol>
+<li><b>Compile</b> — Event ID expressions become include/exclude ranges; list filters become lower-cased term sets; the search box is tokenised into terms, phrases, exclusions and field-scoped terms. Invalid input is reported back (the Event ID box turns red with an explanation).</li>
+<li><b>Scan in parallel</b> — the selected logs are split into segments of 20,000 events, processed on all cores. Text matching uses an allocation-free ASCII case-insensitive substring search with a Unicode fallback.</li>
+<li><b>Facets in the same pass</b> — level/audit facet counts (excluding the level filter), top Event IDs, providers and computers, per-source counts, and a 180-bucket histogram computed without the time filter.</li>
+<li><b>Merge &amp; sort</b> — matches from all logs are collected and stably sorted by the requested key, with time → source → record ID as the universal tie-breaker. A merge is therefore just a query over several logs: no data is copied and no merged file is written.</li>
+<li><b>Cache &amp; page</b> — the ordered result is cached (LRU, 24 results) under an ID; the browser pages through it, and exports stream from it.</li>
+</ol>
+<p>Because results are cached by query, switching back to a tab or toggling a filter you just used is answered instantly.</p>
+
+<h2 id="s9">9 · Security model</h2>
+<p>Event logs contain user names, SIDs, host names, IP addresses and command lines. The tool is designed so that this data never leaves the machine and cannot be read by other software or web pages.</p>
+<table>
+<thead><tr><th>Control</th><th>Detail</th></tr></thead>
+<tbody>
+<tr><td>Loopback only</td><td>Listens on <code>127.0.0.1</code>; not reachable from the network, no firewall prompt.</td></tr>
+<tr><td>Random port</td><td>A new free port every launch; no fixed, guessable endpoint and no clashes with other tools.</td></tr>
+<tr><td>Session cookie + request token</td><td>The 128-bit launch key becomes an <code>HttpOnly</code>, <code>SameSite=Strict</code> cookie named per port (<code>evtx_sid_&lt;port&gt;</code>). Read requests (rows, events, exports, the presence stream) need the cookie; every state-changing request needs the cookie <i>and</i> a separate 128-bit token in the <code>X-Session-Key</code> header, which a page on another origin cannot obtain. Keys never appear in API or download URLs. All comparisons are constant-time; failures return 401.</td></tr>
+<tr><td>DNS-rebinding defence</td><td>Requests whose <code>Host</code> header is not <code>127.0.0.1:&lt;port&gt;</code> or <code>localhost:&lt;port&gt;</code> are rejected (403).</td></tr>
+<tr><td>No CORS</td><td>No <code>Access-Control-Allow-*</code> headers (v3 sent <code>*</code>), so other sites in the browser cannot call the API.</td></tr>
+<tr><td>Content Security Policy</td><td><code>script-src 'self'</code> plus the SHA-256 hash of each embedded inline script (computed at start-up) — no <code>'unsafe-inline'</code> scripts; <code>default-src 'self'</code>, <code>connect-src 'self'</code>, <code>object-src 'none'</code>, <code>base-uri 'none'</code>, <code>form-action 'none'</code>, <code>frame-ancestors 'self'</code>, plus <code>nosniff</code> and <code>no-referrer</code>. Inline <i>styles</i> stay allowed for runtime values (log colours, bar widths). All event text is HTML-escaped before display.</td></tr>
+<tr><td>Input limits</td><td>Uploads up to 8 GB (larger files: use <i>Open path</i>, which reads in place). Zip archives: at most 256 <code>.evtx</code> members, 4 GB per member and 8 GB in total, enforced on the bytes actually extracted; member paths are reduced to their base name, so <code>../</code> entries cannot escape the session folder; zips inside zips are refused.</td></tr>
+<tr><td>No outbound traffic</td><td>No CDN, fonts or telemetry; everything is embedded. Works fully offline.</td></tr>
+<tr><td>Least privilege</td><td>Manifest is <code>asInvoker</code>. Administrator is only needed to read the live Security channel.</td></tr>
+<tr><td>Temporary data</td><td>Uploaded copies and XML spill files live in a private per-session folder under <code>%TEMP%</code>, are deleted when a tab is closed and when the app exits; folders of crashed runs are purged on the next start.</td></tr>
+<tr><td>Read-only on sources</td><td>Files opened by path and live channels are only read, never modified or cleared.</td></tr>
+</tbody>
+</table>
+
+<h2 id="s10">10 · Performance &amp; validation</h2>
+<h3>Measured performance</h3>
+<p>Measured with the built-in parser on a deliberately small 2-vCPU / 8 GB virtual machine. A typical 4–8 core workstation is proportionally faster.</p>
+<table>
+<thead><tr><th>Workload</th><th class="num">Result</th></tr></thead>
+<tbody>
+<tr><td>Decode 269 MB EVTX, 298,912 events (BinXML only)</td><td class="num">2.2 s</td></tr>
+<tr><td>Full ingest of the same file (decode + normalise + index + spill)</td><td class="num">5.6–8 s</td></tr>
+<tr><td>Resident memory after ingest (no messages)</td><td class="num">≈ 290 MB</td></tr>
+<tr><td>Unfiltered query, 298,912 events, with facets and histogram</td><td class="num">≈ 60 ms</td></tr>
+<tr><td>Event ID list + range + exclusion query</td><td class="num">≈ 10 ms</td></tr>
+<tr><td>Free-text search across all fields (298,912 events)</td><td class="num">75–180 ms</td></tr>
+<tr><td>Merged query over 4 logs / 300,138 events</td><td class="num">≈ 10–60 ms</td></tr>
+<tr><td>Grid scroll to row 150,000</td><td class="num">one page fetch, &lt; 1 frame to render</td></tr>
+</tbody>
+</table>
+<p>With the Windows API and message rendering on, ingest time is dominated by <code>EvtFormatMessage</code> (the same cost Event Viewer pays). Turning <b>Resolve rendered messages</b> off (start page → <i>Parsing options</i>) makes large Security logs load several times faster; EventData remains fully searchable.</p>
+<h3>Parser validation</h3>
+<p>The built-in parser was validated against the public EVTX-ATTACK-SAMPLES corpus (278 files, 37,364 events from Security, System, Application, Sysmon, PowerShell, RDP, WinRM, BITS, Defender and other channels):</p>
+<ul>
+<li>All 37,364 records decoded with zero failures.</li>
+<li>Element-by-element comparison against the independent <i>python-evtx</i> reference parser: identical structure, names, attributes and values for every record. The only differences were representation conventions where python-evtx deviates from Windows (base64 instead of hex for binary, Python date formats, zero-padded hex) — in each case this tool follows the Windows <code>EvtRender</code> format.</li>
+<li>The fast XML reader was cross-checked against Go's standard <code>encoding/xml</code> on the same 37,364 events: identical System fields and EventData. It additionally preserves CR/LF inside values and captures non-<code>Data</code> EventData children that the standard decoder dropped.</li>
+</ul>
+
+<h2 id="s11">11 · Limitations &amp; troubleshooting</h2>
+<table>
+<thead><tr><th>Situation</th><th>Explanation / fix</th></tr></thead>
+<tbody>
+<tr><td>Message column shows <code>Name=Value | …</code> instead of a sentence</td><td>The message template comes from the provider's DLL on the <i>analysing</i> machine. Logs from servers with roles or products not installed on your PC (Exchange, SQL, AD, third-party agents) cannot be rendered — Event Viewer has the same limitation. EventData is complete and searchable. Analysing on a similar machine renders more messages.</td></tr>
+<tr><td>“Access denied … run as Administrator”</td><td>Reading the live Security channel requires elevation. Right-click the EXE → <i>Run as administrator</i>. Exported <code>.evtx</code> files do not need this.</td></tr>
+<tr><td>Note: “Windows API refused this file … used the built-in parser”</td><td>The file is corrupt, truncated or from an unsupported state; the built-in parser recovered every intact chunk. Messages are not available for that log.</td></tr>
+<tr><td>Note: “File header is marked dirty”</td><td>The log was copied while Windows was writing to it. Harmless; all chunks were scanned.</td></tr>
+<tr><td>SmartScreen “Windows protected your PC”</td><td>SmartScreen only checks files tagged as downloaded from the internet (Mark of the Web). Build the EXE locally with <code>Build.bat</code>; a locally compiled EXE carries no tag and opens without the prompt. If you copy the EXE to other PCs over a share or USB it stays untagged; if you email or download it, the tag comes back. For wide distribution, sign it with your organisation's certificate (<code>signtool sign /fd SHA256 …</code>).</td></tr>
+<tr><td>Build: “Could not reach dl.google.com” / “Download failed”</td><td>A revocation-check failure (<code>CRYPT_E_REVOCATION_OFFLINE</code>) is retried automatically. The PC cannot reach go.dev or dl.google.com. Behind a proxy, run <code>set HTTPS_PROXY=http://proxy:port</code> first in the same command window. Otherwise download <code>go1.24.7.windows-amd64.zip</code> from <a href="https://go.dev/dl/">go.dev/dl</a> on any PC and run <code>Build.bat &lt;path-to-zip&gt;</code>. Already have Go 1.22+ installed? The script uses it automatically.</td></tr>
+<tr><td>Build blocked by AppLocker / antivirus</td><td>Some corporate policies block running <code>go.exe</code> from a user folder. Ask IT to allow the Go toolchain, or build on another PC and copy the resulting EXE over a share.</td></tr>
+<tr><td>Browser did not open</td><td>A message box shows the address to paste into Chrome or Edge. Opening the bare address in a different browser shows “This page needs a session key”; double-click the EXE again for a new session.</td></tr>
+<tr><td>Need to see what the EXE is doing</td><td>Run <code>EVTX_Log_Viewer.exe --console</code> to open a console window with the address and log output.</td></tr>
+<tr><td>Page says “The viewer has stopped”</td><td>It was shut down, or every tab was closed for more than 90 seconds (also after the PC slept for a long time). Double-click the EXE again; each run is a fresh session.</td></tr>
+<tr><td>Very large logs (millions of events)</td><td>Use <b>Open path…</b> to avoid an upload copy and consider turning messages off. Memory grows with event count (≈ 1 KB/event plus message text).</td></tr>
+<tr><td>Times look shifted</td><td>Check the Local/UTC switch. Times are stored in UTC as in the file and converted for display only.</td></tr>
+</tbody>
+</table>
+
+<h2 id="s12">12 · Local API, build &amp; package</h2>
+<h3>Command line</h3>
+<pre><code>EVTX_Log_Viewer.exe [--port N] [--no-browser] [file.evtx ...]
+
+  --port N       listen on a fixed port instead of a random one
+  --no-browser   do not open the browser
+  --console      show a console window with the address and log output (troubleshooting)
+  --idle-exit D  stop after the last tab has been closed for D (default 90s, 0 = never)
+  file.evtx      logs to load at start-up (also used when files are dropped on the EXE)</code></pre>
+<h3>Local HTTP API</h3>
+<p>All endpoints are bound to the loopback interface. <code>GET</code> endpoints need the session cookie; all other methods need the cookie and the <code>X-Session-Key</code> request token. Errors are JSON <code>{"error": "…"}</code> with 400 (bad input), 401 (no session), 404 (unknown log/event), 410 (result expired — run the query again), 413 (over a size limit).</p>
+<table>
+<thead><tr><th>Endpoint</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>GET /api/session</code></td><td>Returns the request token for a page that holds the session cookie.</td></tr>
+<tr><td><code>GET</code> · <code>PUT /api/prefs</code></td><td>Read or replace the saved view preferences (JSON object, ≤ 16 KB, ≤ 64 keys). <code>/api/prefs.js</code> serves them as a script that restores them before the first paint.</td></tr>
+<tr><td><code>GET /api/info</code></td><td>Version, OS, host name, API availability, admin state, port.</td></tr>
+<tr><td><code>GET /api/logs</code></td><td>Loaded logs with status, progress, counts, time span, parser, notes.</td></tr>
+<tr><td><code>POST /api/upload?name=&amp;parser=&amp;messages=</code></td><td>Raw body upload of an <code>.evtx</code> or <code>.zip</code>.</td></tr>
+<tr><td><code>POST /api/open</code> <code>{"path"}</code></td><td>Open a file or folder in place.</td></tr>
+<tr><td><code>POST /api/channel</code> <code>{"channel","max","messages"}</code></td><td>Snapshot a live channel. <code>GET /api/channels</code> lists channels.</td></tr>
+<tr><td><code>POST /api/query?limit=</code></td><td>Run a query (logs, text, eventIds, levels, audit, provider, computer, channel, user, from, to, sort, desc). Returns qid, counts, stats, first rows. <code>limit=0</code> returns no rows (used to refresh a result id before an export).</td></tr>
+<tr><td><code>GET /api/rows?qid=&amp;offset=&amp;limit=</code></td><td>Page through a result.</td></tr>
+<tr><td><code>GET /api/event?log=&amp;seq=</code></td><td>Full event: fields, EventData, message, XML.</td></tr>
+<tr><td><code>GET /api/export?qid=&amp;format=csv|json|xml&amp;q=</code></td><td>Streamed export of a result; <code>q</code> (the query JSON) lets the server recompute an expired result. <code>POST /api/query</code> also accepts <code>pins</code> (bookmarked <code>log:seq</code> keys) and <code>pinsOnly</code>. Characters that XML 1.0 forbids are removed so the XML always parses.</td></tr>
+<tr><td><code>POST /api/remove?id=</code> · <code>/api/rename</code> · <code>/api/reset</code> · <code>/api/shutdown</code></td><td>Close a log, rename a tab, reset the session (close all logs), stop the server.</td></tr>
+</tbody>
+</table>
+<h3>Building the EXE on your PC (Build.bat)</h3>
+<p>The package ships source code, not a pre-built EXE. Windows SmartScreen only checks files that carry the <i>Mark of the Web</i> tag that browsers and mail clients add to downloads. An EXE compiled locally never has that tag, so it starts without a SmartScreen prompt.</p>
+<div class="callout"><b>Before extracting the zip</b>Right-click the downloaded zip → <i>Properties</i> → tick <b>Unblock</b> → OK. This removes the tag from everything inside, so <code>Build.bat</code> itself also runs without a warning.</div>
+<pre><code>Build.bat                                        double-click: build (downloads Go the first time)
+Build.bat /run                                   build and start the viewer
+Build.bat /clean                                 build, then delete the downloaded toolchain
+Build.bat D:\go1.24.7.windows-amd64.zip          offline PC: use a Go zip you copied over
+set HTTPS_PROXY=http://proxy:8080 &amp; Build.bat    behind a corporate proxy</code></pre>
+<p><code>Build.bat</code> is a plain batch file: no PowerShell is used. It relies only on tools built into Windows 10 (1803+) and 11:</p>
+<ol>
+<li>Uses Go from <code>PATH</code> (or a copy from an earlier run) if it is version 1.22 or newer.</li>
+<li>Otherwise it downloads the official portable Go zip (about 75 MB) from <code>dl.google.com</code>, the host go.dev itself redirects to, using <code>curl.exe</code>. It also fetches Google's published SHA-256 for that file. If the network blocks certificate-revocation servers (Windows curl error <code>CRYPT_E_REVOCATION_OFFLINE</code>, common behind corporate proxies), it retries once with <code>--ssl-no-revoke</code>: the certificate is still validated, and the file is still hash-checked. It then checks the zip with <code>certutil -hashfile</code> and unpacks it with <code>tar.exe</code> into <code>.toolchain\</code> beside the script. Nothing is installed, no admin rights are needed, and nothing is written outside that folder.</li>
+<li>Compiles fully offline: <code>GOPROXY=off</code> (the project has no third-party modules), <code>GOTOOLCHAIN=local</code>, a build cache inside <code>.toolchain\</code>, and <code>-H windowsgui</code> so the EXE has no console window.</li>
+<li>Writes <code>EVTX_Log_Viewer.exe</code> next to the script and prints its SHA-256. The build is reproducible: the same source and Go version always give the same hash.</li>
+</ol>
+<p>Rebuilds reuse the downloaded toolchain and take a few seconds. The icon, version information and manifest are pre-compiled into <code>source\resource_windows_amd64.syso</code> and linked automatically. Developers on Linux or macOS can cross-compile with <code>source/build.sh</code>.</p>
+<h3>Package contents</h3>
+<table>
+<tbody>
+<tr><td><code>Build.bat</code></td><td>Builds <code>EVTX_Log_Viewer.exe</code> on your PC (section 12).</td></tr>
+<tr><td><code>EVTX_Log_Viewer_White_Paper.pdf</code> / <code>.html</code></td><td>This document (the HTML version is also built into the EXE under Help).</td></tr>
+<tr><td><code>README.txt</code></td><td>One-page quick start.</td></tr>
+<tr><td><code>SHA256SUMS.txt</code></td><td>Checksums of the package files, and the expected EXE hash when built with Go 1.24.7.</td></tr>
+<tr><td><code>source/</code></td><td>Complete Go source, web UI, build scripts, resources and tests.</td></tr>
+</tbody>
+</table>
+<h3>Source layout</h3>
+<pre><code>main.go                 start-up, random port, session key, browser, idle shutdown
+server.go               HTTP API, exports
+security.go             session cookie + request token, CSP, saved preferences
+proc_*.go               process-alive check for stale-folder cleanup
+store.go                log store, ingestion pipeline, spill files, zip support
+query.go                filter compiler, parallel scan, facets, histogram, merge sort, cache
+event.go / fastxml.go   event model and fast event-XML reader
+wevt_windows.go         Windows Event Log API (wevtapi.dll) bindings
+wevt_other.go           stubs for non-Windows builds
+internal/binxml/        EVTX + Binary XML parser
+web/tokens.css          design tokens: colours, type, spacing, radii, motion (single source)
+web/ui.js               shared UI module: theme, toasts, dialogs, shortcuts, preferences
+web/                    embedded UI (index.html, app.css, app.js, fonts, guide, styleguide.html)
+cmd/evtxdump/           command-line test tool for the parser
+*_test.go               engine, HTTP/security, store and parser (fuzz) tests: go test -race ./...</code></pre>
+<p style="margin-top:40px;color:var(--faint);font-size:12.5px">Third-party assets: Inter and JetBrains Mono fonts, SIL Open Font License 1.1 (licence texts in <code>web/fonts</code>). No other third-party code is included.</p>
+</main>
+</body>
+</html>

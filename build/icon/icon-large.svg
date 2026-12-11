@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs>
+<linearGradient id="Lbg" x1="0" y1="0" x2="256" y2="256" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#232C66"/><stop offset=".55" stop-color="#121842"/><stop offset="1" stop-color="#080B22"/></linearGradient>
+<linearGradient id="Lsh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.25"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="Lt" x1="56" x2="170" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#7DF0FF"/><stop offset="1" stop-color="#38D3F0"/></linearGradient>
+<linearGradient id="Lb" x1="56" x2="170" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#D9C9FF"/><stop offset="1" stop-color="#A98BFF"/></linearGradient>
+<linearGradient id="Ltr" x1="148" x2="176" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient>
+<linearGradient id="Lm" x1="56" x2="168" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#9DB9FF"/><stop offset="1" stop-color="#5A86FF"/></linearGradient>
+<filter id="Lds" filterUnits="userSpaceOnUse" x="0" y="0" width="256" height="256"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#0A1460" flood-opacity=".35"/></filter></defs>
+<rect x="8" y="8" width="240" height="240" rx="56" fill="url(#Lbg)"/>
+<g style="isolation:isolate">
+<g style="mix-blend-mode:screen"><path d="M52 74H78C122 74 126 128 168 128" stroke="url(#Lt)" stroke-width="30" fill="none" stroke-linecap="round"/></g>
+<g style="mix-blend-mode:screen"><path d="M52 128H168" stroke="url(#Lm)" stroke-width="30" fill="none" stroke-linecap="round"/></g>
+<g style="mix-blend-mode:screen"><path d="M52 182H78C122 182 126 128 168 128" stroke="url(#Lb)" stroke-width="30" fill="none" stroke-linecap="round"/></g>
+</g>
+<path d="M148 128H182" stroke="url(#Ltr)" stroke-width="30"/>
+<circle cx="196" cy="128" r="24.0" fill="#fff" filter="url(#Lds)"/>
+<rect x="8" y="8" width="240" height="240" rx="56" fill="url(#Lsh)" style="mix-blend-mode:soft-light"/>
+<path d="M196 128L196.00 116.00A12.00 12.00 0 0 1 206.39 134.00Z" fill="#38D3F0"/><path d="M196 128L206.39 134.00A12.00 12.00 0 0 1 185.61 134.00Z" fill="#A98BFF"/><path d="M196 128L185.61 134.00A12.00 12.00 0 0 1 196.00 116.00Z" fill="#FFB020"/>
+<rect x="9" y="9" width="238" height="238" rx="55" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="2"/>
+</svg>

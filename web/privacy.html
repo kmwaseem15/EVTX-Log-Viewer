@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy · EVTX Log Viewer</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="doc.css">
+<script src="doc.js"></script>
+</head>
+<body>
+<header class="dochead">
+  <a class="brand" href="help.html"><img src="favicon.svg" alt="" width="22" height="22"><span>EVTX Log Viewer</span><span class="ver">v4.4.1</span></a>
+  <nav aria-label="Documents"><a href="help.html">Help</a><a href="privacy.html" aria-current="page">Privacy</a><a href="terms.html">Terms</a><a href="acceptable-use.html">Acceptable use</a><a href="security.html">Security</a><a href="notices.html">Notices</a></nav>
+</header>
+<div class="docwrap">
+  <aside class="doctoc" aria-label="On this page"><div class="toch">On this page</div><div class="toc">
+<ul>
+<li><a href="#1-who-we-are">1. Who we are</a></li>
+<li><a href="#2-data-the-app-handles-and-where-it-stays">2. Data the app handles, and where it stays</a></li>
+<li><a href="#3-what-the-app-never-does">3. What the app never does</a></li>
+<li><a href="#4-personal-data-inside-event-logs">4. Personal data inside event logs</a></li>
+<li><a href="#5-how-this-fits-data-protection-laws">5. How this fits data protection laws</a></li>
+<li><a href="#6-the-project-on-github">6. The project on GitHub</a></li>
+<li><a href="#7-security">7. Security</a></li>
+<li><a href="#8-children">8. Children</a></li>
+<li><a href="#9-your-choices">9. Your choices</a></li>
+<li><a href="#10-changes-to-this-policy">10. Changes to this policy</a></li>
+<li><a href="#11-contact">11. Contact</a></li>
+</ul>
+</div>
+</aside>
+  <main class="doc"><h1 id="privacy-policy">Privacy Policy</h1>
+<p><strong>EVTX Log Viewer</strong> · Effective 11 December 2026 · Applies to version 4.4.0 and later</p>
+<blockquote>
+<p><strong>In short:</strong> EVTX Log Viewer runs entirely on your own computer. It has no accounts, no telemetry, no analytics, no advertising and no update checks, and it makes <strong>no network connections to the internet</strong>. The author never receives your event logs or any information about you or your use of the app.</p>
+</blockquote>
+<h2 id="1-who-we-are">1. Who we are</h2>
+<p>EVTX Log Viewer ("the app") is an open-source (Apache-2.0) Windows event log viewer created and maintained by <strong>Khan Waseem</strong> (<a href="https://github.com/kmwaseem15/EVTX-Log-Viewer" target="_blank" rel="noopener noreferrer">github.com/kmwaseem15/EVTX-Log-Viewer</a>). In this policy, "we" and "the author" mean the author and maintainers of the project. "You" means the person or organisation using the app.</p>
+<p>This policy explains what the app does with information on your computer, and what happens if you interact with the project on GitHub.</p>
+<h2 id="2-data-the-app-handles-and-where-it-stays">2. Data the app handles, and where it stays</h2>
+<p>Everything below stays on the computer where the app runs. Nothing is sent to the author or to anyone else.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>What</th>
+<th>Why</th>
+<th>Where it is kept</th>
+<th>How long</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Event log files you open</strong> (<code>.evtx</code>, <code>.zip</code>)</td>
+<td>To display and search them</td>
+<td>Read in place (<em>Open path</em>), or as a temporary copy (when added with <em>Add files</em> or drag and drop) in <code>%TEMP%\EVTX_Log_Viewer\session-…</code></td>
+<td>Deleted when you close the tab, reset the session or stop the app. Folders left by a crash are removed at the next start.</td>
+</tr>
+<tr>
+<td><strong>Live event logs from this PC</strong> (System, Application, Security, …)</td>
+<td>When you choose <em>Read from this PC</em></td>
+<td>A temporary snapshot in the same session folder</td>
+<td>As above</td>
+</tr>
+<tr>
+<td><strong>Parsed events</strong></td>
+<td>Searching, filtering, the timeline</td>
+<td>In memory, plus a temporary XML cache file in the session folder</td>
+<td>Until the tab is closed or the app stops</td>
+</tr>
+<tr>
+<td><strong>Preferences</strong>: theme, time zone, visible columns and widths, panel layout, your saved filter presets</td>
+<td>So your settings survive restarts</td>
+<td><code>%APPDATA%\EVTX_Log_Viewer\prefs.json</code>, and your browser's local storage for <code>127.0.0.1</code></td>
+<td>Until you change or delete them</td>
+</tr>
+<tr>
+<td><strong>Session cookie</strong></td>
+<td>Lets only your own browser tab use the app (security)</td>
+<td>Your browser, for the local address only</td>
+<td>Ends when the app stops; a new random value is created on every launch</td>
+</tr>
+<tr>
+<td><strong>Bookmarks</strong></td>
+<td>To mark events during an investigation</td>
+<td>In memory only</td>
+<td>Until the session ends</td>
+</tr>
+<tr>
+<td><strong>Exports and clipboard copies</strong> (CSV, JSON, XML, Markdown)</td>
+<td>Only when you choose to export or copy</td>
+<td>Wherever you save them, or your clipboard</td>
+<td>Under your control</td>
+</tr>
+</tbody>
+</table></div>
+<p>The preferences file <strong>never contains event log content</strong>. It holds display settings and the filter text of presets you save yourself.</p>
+<h2 id="3-what-the-app-never-does">3. What the app never does</h2>
+<ul>
+<li>It makes <strong>no outbound network connections</strong>. It listens only on <code>127.0.0.1</code> (your own computer) on a random port, and refuses requests that come from other addresses or carry other host names.</li>
+<li>It does <strong>not</strong> send telemetry, crash reports, usage statistics or analytics, and it never checks for updates.</li>
+<li>It does <strong>not</strong> use advertising, tracking cookies, fingerprinting or third-party services, and it loads no fonts, scripts or images from the internet.</li>
+<li>It does <strong>not</strong> modify, delete or write to your original event log files. It only reads them.</li>
+<li>It does <strong>not</strong> install anything, create services or scheduled tasks, or change system settings.</li>
+</ul>
+<p>Your web browser is separate software with its own privacy policy. For example, the browser may keep the local address in its history. That address contains no secret after start-up, because the app swaps its one-time key for a private cookie straight away.</p>
+<h2 id="4-personal-data-inside-event-logs">4. Personal data inside event logs</h2>
+<p>Event logs often contain personal data: user names, security identifiers (SIDs), computer names, IP addresses, process command lines, file paths and sometimes free-text messages. When you open logs in the app, <strong>you (or your organisation) decide why and how that data is processed</strong>. Under data protection law that usually makes you the <em>controller</em> (GDPR) or <em>data fiduciary</em> (India's DPDP Act) for that processing.</p>
+<p>Because the app is software running on your own machine and no data reaches us, <strong>the author is neither your controller nor your processor</strong>. Good practice when analysing logs:</p>
+<ul>
+<li>Open only logs you are authorised to access, and only for a legitimate purpose, such as troubleshooting, security monitoring or incident response.</li>
+<li>Use filters so that you export and share only the events you need (data minimisation).</li>
+<li>Store exports securely and delete them when you no longer need them.</li>
+<li>Review or redact personal data before pasting Markdown summaries or exports into tickets, e-mails or chats.</li>
+<li>Follow your organisation's policies on monitoring, retention and cross-border transfers.</li>
+</ul>
+<h2 id="5-how-this-fits-data-protection-laws">5. How this fits data protection laws</h2>
+<p>The app's design, which collects nothing, runs locally and keeps no log data after a session, is intended to be compatible with privacy laws worldwide. In particular:</p>
+<ul>
+<li><strong>European Union and United Kingdom (GDPR / UK GDPR):</strong> the author does not process personal data through the app. If you use it in your organisation, the app supports the principles of data minimisation, storage limitation and security (Articles 5, 25 and 32): it processes data locally only, deletes temporary copies automatically and protects access to its local interface. Purely personal or household use falls outside the GDPR.</li>
+<li><strong>India (Digital Personal Data Protection Act, 2023, and DPDP Rules, 2025):</strong> the app does not collect personal data for the author. Organisations that analyse logs containing personal data act as Data Fiduciaries for that processing. The DPDP Rules were notified on 13 November 2025, and most substantive obligations apply from 13 May 2027.</li>
+<li><strong>United States (including the CCPA/CPRA in California):</strong> we do not collect, sell or share personal information.</li>
+<li><strong>Other countries:</strong> the same applies under laws such as Brazil's LGPD, Canada's PIPEDA, Singapore's PDPA, Australia's Privacy Act, South Africa's POPIA and Japan's APPI: the app gives the author no personal information.</li>
+</ul>
+<p>This policy explains how the app itself behaves. It cannot make your own use of event logs compliant. That depends on your purpose, authorisation and handling of the data.</p>
+<h2 id="6-the-project-on-github">6. The project on GitHub</h2>
+<p>If you visit the project's GitHub pages, download a release, open an issue, contribute code or star the repository, <strong>GitHub</strong> processes your information under the <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub Privacy Statement</a>. Anything you post in issues, discussions or pull requests is public.</p>
+<p><strong>Never attach event logs, exports or screenshots containing personal or confidential data to a public issue.</strong> To report a security problem, use the private channel described in the <a href="security.html">Security Policy</a>.</p>
+<h2 id="7-security">7. Security</h2>
+<p>The app protects its local interface with these measures:
+- it listens on the loopback address only;
+- a random port is chosen on each launch;
+- a per-launch session cookie that page scripts cannot read, plus a separate request token;
+- host-name checks;
+- a strict Content-Security-Policy;
+- size limits on uploads and zip archives;
+- automatic deletion of temporary files.</p>
+<p>Releases include SHA-256 checksums so you can verify that a download is the official build. See the <a href="security.html">Security Policy</a>.</p>
+<h2 id="8-children">8. Children</h2>
+<p>The app is a technical tool for IT and security work and is not directed at children.</p>
+<h2 id="9-your-choices">9. Your choices</h2>
+<ul>
+<li><strong>Reset your preferences:</strong> delete <code>%APPDATA%\EVTX_Log_Viewer\prefs.json</code>.</li>
+<li><strong>Clear everything from a session:</strong> use <em>Reset session</em> (the circular-arrow button) or stop the app with the power button.</li>
+<li><strong>Remove the app:</strong> delete <code>EVTX_Log_Viewer.exe</code> (and, if you wish, the preferences folder). There is nothing to uninstall.</li>
+</ul>
+<p>Because we hold no data about you, there is nothing for us to access, correct, export or delete on request. For personal data contained in event logs, contact the organisation that controls those logs.</p>
+<h2 id="10-changes-to-this-policy">10. Changes to this policy</h2>
+<p>The policy is versioned with the app. Changes are listed in the release notes, and the effective date at the top is updated. If a future version ever changes how data is handled (for example, an optional update check), it will be <strong>off by default</strong> and described here first.</p>
+<h2 id="11-contact">11. Contact</h2>
+<p>Questions about this policy: open an issue or discussion on the project's GitHub repository at <a href="https://github.com/kmwaseem15/EVTX-Log-Viewer" target="_blank" rel="noopener noreferrer">github.com/kmwaseem15/EVTX-Log-Viewer</a>. Do not include personal data. For security matters, see the <a href="security.html">Security Policy</a>.</p></main>
+</div>
+<footer class="docfoot">© 2026 Khan Waseem and contributors · Open source · <a href="https://github.com/kmwaseem15/EVTX-Log-Viewer" target="_blank" rel="noopener noreferrer">github.com/kmwaseem15/EVTX-Log-Viewer</a> · Runs locally — no data leaves this computer</footer>
+</body>
+</html>

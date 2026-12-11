@@ -1,0 +1,43 @@
+/* Copyright 2026 Khan Waseem · SPDX-License-Identifier: Apache-2.0 */
+/* Help and policy pages — same tokens as the app; minimal, readable document layout. */
+*{box-sizing:border-box}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--color-bg);color:var(--color-text);font-family:var(--font-sans);font-size:var(--text-md);line-height:var(--leading-relaxed);-webkit-font-smoothing:antialiased}
+a{color:var(--color-accent);text-underline-offset:2px}
+.dochead{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:var(--space-4);height:48px;padding:0 var(--space-4);background:var(--color-surface-1);border-bottom:1px solid var(--color-border)}
+.dochead .brand{display:flex;align-items:center;gap:10px;color:var(--color-text);text-decoration:none;font-weight:var(--weight-semibold);white-space:nowrap}
+.dochead .brand img{border-radius:5px}
+.dochead .ver{color:var(--color-text-tertiary);font-weight:var(--weight-regular);font-size:var(--text-sm)}
+.dochead nav{display:flex;gap:2px;margin-left:auto;overflow-x:auto}
+.dochead nav a{padding:6px 10px;border-radius:var(--radius-md);color:var(--color-text-secondary);text-decoration:none;font-size:var(--text-sm);font-weight:var(--weight-medium);white-space:nowrap}
+.dochead nav a:hover{background:var(--color-surface-3);color:var(--color-text)}
+.dochead nav a[aria-current=page]{color:var(--color-text);background:var(--color-surface-3)}
+.docwrap{display:grid;grid-template-columns:minmax(0,1fr);max-width:1120px;margin:0 auto;padding:var(--space-8) var(--space-4) var(--space-10);gap:var(--space-8)}
+@media (min-width:1000px){.docwrap:has(.doctoc){grid-template-columns:220px minmax(0,1fr)}}
+.doctoc{display:none}
+@media (min-width:1000px){.doctoc{display:block;position:sticky;top:72px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;font-size:var(--text-sm)}}
+.toch{font-size:var(--text-xs);font-weight:var(--weight-semibold);text-transform:uppercase;letter-spacing:.06em;color:var(--color-text-tertiary);margin-bottom:var(--space-2)}
+.doctoc ul{list-style:none;margin:0;padding:0}
+.doctoc li a{display:block;padding:4px 8px;border-radius:var(--radius-sm);color:var(--color-text-secondary);text-decoration:none}
+.doctoc li a:hover{background:var(--color-surface-3);color:var(--color-text)}
+.doc{max-width:780px;min-width:0}
+.doc h1{font-size:var(--text-2xl);letter-spacing:-.02em;margin:0 0 var(--space-2);line-height:1.2}
+.doc h1+p{color:var(--color-text-secondary);margin-top:0}
+.doc h2{font-size:var(--text-lg);letter-spacing:-.01em;margin:var(--space-8) 0 var(--space-3);padding-top:var(--space-4);border-top:1px solid var(--color-border)}
+.doc h3{font-size:var(--text-md);margin:var(--space-6) 0 var(--space-2)}
+.doc p,.doc li{color:var(--color-text)}
+.doc ul,.doc ol{padding-left:1.3em}
+.doc li{margin:4px 0}
+.doc blockquote{margin:var(--space-4) 0;padding:var(--space-3) var(--space-4);background:var(--color-accent-soft);border-radius:var(--radius-lg);border:1px solid color-mix(in srgb,var(--color-accent) 25%,transparent)}
+.doc blockquote p{margin:0}
+.doc code{font-family:var(--font-mono);font-size:.88em;background:var(--color-surface-3);padding:1px 5px;border-radius:var(--radius-sm);overflow-wrap:anywhere}
+.doc pre{background:var(--color-surface-1);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:var(--space-3) var(--space-4);overflow:auto;font-size:var(--text-sm);line-height:1.5}
+.doc pre code{background:none;padding:0;font-size:inherit}
+.tablewrap{overflow-x:auto;margin:var(--space-3) 0;border:1px solid var(--color-border);border-radius:var(--radius-lg);background:var(--color-surface-1)}
+.doc table{border-collapse:collapse;width:100%;font-size:var(--text-sm)}
+.doc th,.doc td{text-align:left;vertical-align:top;padding:8px 12px;border-bottom:1px solid var(--color-border)}
+.doc tr:last-child td{border-bottom:0}
+.doc th{font-weight:var(--weight-semibold);color:var(--color-text-secondary);background:var(--color-surface-2)}
+.docfoot{max-width:1120px;margin:0 auto;padding:var(--space-4) var(--space-4) var(--space-8);border-top:1px solid var(--color-border);font-size:var(--text-xs);color:var(--color-text-tertiary)}
+.docfoot a{color:inherit}
+@media print{.dochead,.doctoc,.docfoot{display:none}.docwrap{display:block;padding:0}body{background:var(--color-surface-1)}}

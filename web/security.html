@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security Policy · EVTX Log Viewer</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="doc.css">
+<script src="doc.js"></script>
+</head>
+<body>
+<header class="dochead">
+  <a class="brand" href="help.html"><img src="favicon.svg" alt="" width="22" height="22"><span>EVTX Log Viewer</span><span class="ver">v4.4.1</span></a>
+  <nav aria-label="Documents"><a href="help.html">Help</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="acceptable-use.html">Acceptable use</a><a href="security.html" aria-current="page">Security</a><a href="notices.html">Notices</a></nav>
+</header>
+<div class="docwrap">
+  
+  <main class="doc"><h1 id="security-policy">Security Policy</h1>
+<p><strong>EVTX Log Viewer</strong> · Effective 11 December 2026</p>
+<h2 id="supported-versions">Supported versions</h2>
+<p>Security fixes are made in the <strong>latest release</strong> only. Please update before reporting.</p>
+<h2 id="reporting-a-vulnerability">Reporting a vulnerability</h2>
+<p>Please <strong>do not</strong> open a public issue for security problems.</p>
+<ol>
+<li>Go to the project's repository at <a href="https://github.com/kmwaseem15/EVTX-Log-Viewer" target="_blank" rel="noopener noreferrer">github.com/kmwaseem15/EVTX-Log-Viewer</a> → <strong>Security</strong> tab → <strong>Report a vulnerability</strong>. This uses GitHub's private vulnerability reporting, so only the maintainers can see your report.</li>
+<li>Describe the problem, the version, the steps to reproduce it and the impact.</li>
+<li><strong>Never include real event logs or personal data.</strong> Use synthetic or sample logs.</li>
+</ol>
+<p>You can expect an acknowledgement within <strong>7 days</strong>, and a fix or an agreed plan within <strong>90 days</strong>. Unless you prefer to stay anonymous, you will be credited in the release notes.</p>
+<h2 id="how-the-app-protects-you">How the app protects you</h2>
+<ul>
+<li><strong>Local only:</strong> the app listens on <code>127.0.0.1</code>, on a random port, and refuses other host names (protection against DNS rebinding). It makes no outbound connections.</li>
+<li><strong>Session security:</strong></li>
+<li>the one-time launch key is exchanged for a per-port <code>HttpOnly</code>, <code>SameSite=Strict</code> cookie;</li>
+<li>changes also need a separate request token;</li>
+<li>all comparisons are constant-time.</li>
+<li><strong>Browser hardening:</strong> a strict Content-Security-Policy with no inline script, plus <code>nosniff</code> and <code>no-referrer</code>.</li>
+<li><strong>Input limits:</strong></li>
+<li>uploads up to 8 GB;</li>
+<li>zip archives up to 256 members, 4 GB each and 8 GB in total;</li>
+<li>nested zips are refused;</li>
+<li>zip paths cannot escape the session folder.</li>
+<li><strong>Data hygiene:</strong> temporary copies live in a private per-session folder and are deleted on close. Folders left by crashed runs are cleaned up at the next start.</li>
+<li><strong>Read-only:</strong> original log files are never modified.</li>
+</ul>
+<h2 id="verifying-a-download">Verifying a download</h2>
+<p>Official builds are published only on the repository's <strong>Releases</strong> page. Each release includes <code>SHA256SUMS.txt</code>. The build is reproducible, so building the published source with <code>Build.bat</code> gives the same SHA-256 as the official EXE.</p>
+<p>Check a download in PowerShell:</p>
+<pre><code class="language-powershell">Get-FileHash .\EVTX_Log_Viewer.exe -Algorithm SHA256
+</code></pre>
+<p>The value must match the one in <code>SHA256SUMS.txt</code>. Never run copies from other sources that claim to be official.</p></main>
+</div>
+<footer class="docfoot">© 2026 Khan Waseem and contributors · Open source · <a href="https://github.com/kmwaseem15/EVTX-Log-Viewer" target="_blank" rel="noopener noreferrer">github.com/kmwaseem15/EVTX-Log-Viewer</a> · Runs locally — no data leaves this computer</footer>
+</body>
+</html>

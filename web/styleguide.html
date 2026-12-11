@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Style guide</title>
+<!-- Developer-only page (not linked from the app): every token and shared
+     component in both themes. Open /styleguide.html while the EXE runs. -->
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+  body{overflow:auto;padding:0}
+  .sg-split{display:grid;grid-template-columns:1fr 1fr;height:100vh}
+  .sg-split iframe{width:100%;height:100%;border:0;border-right:1px solid var(--color-border)}
+  .sg{padding:var(--space-6);max-width:none}
+  .sg h1{font-size:var(--text-xl);margin:0 0 var(--space-1)}
+  .sg > h2{font-size:var(--text-xs);letter-spacing:var(--tracking-caps);text-transform:uppercase;color:var(--color-text-tertiary);margin:var(--space-8) 0 var(--space-3)}
+  .sg-row{display:flex;gap:var(--space-2);flex-wrap:wrap;align-items:center;margin-bottom:var(--space-3)}
+  .sg-sw{width:120px;border:1px solid var(--color-border);border-radius:var(--radius-md);overflow:hidden;font-size:var(--text-xs)}
+  .sg-sw i{display:block;height:36px;background:var(--v)}
+  .sg-sw span{display:block;padding:var(--space-1) var(--space-2);font-family:var(--font-mono);color:var(--color-text-secondary);word-break:break-all}
+  .sg-space i{display:inline-block;height:12px;background:var(--color-accent);border-radius:var(--radius-xs);vertical-align:middle}
+  .sg-rad{width:56px;height:40px;background:var(--color-surface-3);border:1px solid var(--color-border)}
+  .sg-panel{position:relative;height:220px;border:1px solid var(--color-border);border-radius:var(--radius-lg);background:var(--color-surface-1);display:grid;place-items:center;padding:var(--space-4)}
+  .sg-grid{width:100%;max-width:720px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div class="modal-back hidden" id="modalBack"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<svg class="sprite" width="0" height="0" aria-hidden="true"><defs>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v4h4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+</defs></svg>
+<script src="ui.js"></script>
+<script>
+"use strict";
+const qs = new URLSearchParams(location.search);
+const root = document.getElementById("root");
+if (!qs.get("theme")) {
+  // top level: both themes side by side
+  document.body.style.overflow = "hidden";
+  root.innerHTML = `<div class="sg-split"><iframe title="Light theme" src="styleguide.html?theme=light"></iframe><iframe title="Dark theme" src="styleguide.html?theme=dark"></iframe></div>`;
+} else {
+  document.documentElement.dataset.theme = qs.get("theme");
+  const sw = names => names.map(n => `<div class="sg-sw" style="--v:var(${n})"><i></i><span>${n}</span></div>`).join("");
+  const colors = {
+    "Surfaces": ["--color-bg", "--color-surface-1", "--color-surface-2", "--color-surface-3", "--color-surface-4"],
+    "Borders & text": ["--color-border-subtle", "--color-border", "--color-border-strong", "--color-text", "--color-text-secondary", "--color-text-tertiary"],
+    "Accent": ["--color-accent", "--color-on-accent", "--color-accent-soft", "--color-accent-border", "--color-focus-ring", "--color-highlight"],
+    "Severity (Level)": ["--color-sev-critical", "--color-sev-error", "--color-sev-warning", "--color-sev-info", "--color-sev-verbose"],
+    "Audit": ["--color-audit-success", "--color-audit-failure"],
+    "Sources (merged view)": [1, 2, 3, 4, 5, 6, 7, 8].map(i => "--color-source-" + i),
+    "Chart": ["--color-chart-error", "--color-chart-warning", "--color-chart-info", "--color-chart-verbose"],
+    "Code": ["--color-code-tag", "--color-code-attr", "--color-code-value", "--color-code-punct"]
+  };
+  const sizes = ["xs", "sm", "base", "md", "lg", "xl", "2xl"];
+  const spaces = [0, 1, 2, 3, 4, 5, 6, 8, 10, 16];
+  root.innerHTML = `<div class="sg">
+    <h1>EVTX Log Viewer — style guide (${qs.get("theme")})</h1><p class="hint">Developer reference. All values come from tokens.css.</p>
+    ${Object.entries(colors).map(([k, v]) => `<h2>${k}</h2><div class="sg-row">${sw(v)}</div>`).join("")}
+    <h2>Type scale</h2>${sizes.map(z => `<div style="font-size:var(--text-${z})">--text-${z} · The quick brown fox · <span class="mono">4624 0x8020000000000000</span></div>`).join("")}
+    <h2>Spacing (4px grid)</h2>${spaces.map(n => `<div class="sg-space hint">--space-${n} <i style="width:var(--space-${n})"></i></div>`).join("")}
+    <h2>Radii</h2><div class="sg-row">${["xs", "sm", "md", "lg", "xl", "full"].map(r => `<div><div class="sg-rad" style="border-radius:var(--radius-${r})"></div><div class="hint">${r}</div></div>`).join("")}</div>
+    <h2>Buttons</h2>
+    <div class="sg-row"><button class="btn primary">Primary</button><button class="btn secondary">Secondary</button><button class="btn tonal">Tonal</button><button class="btn ghost">Ghost</button><button class="btn danger">Danger</button><button class="btn primary" disabled>Disabled</button></div>
+    <div class="sg-row"><button class="btn primary sm">Small</button><button class="btn secondary sm">Small</button><button class="btn primary lg">Large</button><button class="icon-btn" aria-label="Icon button"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button><button class="btn sm reset on"><svg class="ic" aria-hidden="true"><use href="#i-reset"/></svg>Reset filters</button></div>
+    <h2>Inputs</h2>
+    <div class="sg-row"><div class="search" style="max-width:360px"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input type="search" aria-label="Search" value="logon failure"><span class="count">42 matches</span><button class="clear" aria-label="Clear search"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+      <input class="field" aria-label="Field" placeholder="Event IDs" style="width:140px"><input class="field active" aria-label="Active field" value="4624" style="width:140px"><input class="field bad" aria-label="Invalid field" value="46x" aria-invalid="true" style="width:140px">
+      <select aria-label="Select"><option>Auto (Windows API → built-in)</option></select>
+      <button class="chip"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>Any time</button><button class="chip active"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>Last hour</button></div>
+    <div class="sg-row"><label class="switch"><input type="checkbox" role="switch" checked><span>Resolve rendered messages</span></label><label class="switch"><input type="checkbox" role="switch"><span>Off</span></label><label class="check"><input type="checkbox" checked><span>Checkbox</span></label></div>
+    <h2>Badges</h2>
+    <div class="sg-row">${[1, 2, 3, 4, 5].map(b => `<span class="lv l${b}"><i></i>${["", "Critical", "Error", "Warning", "Information", "Verbose"][b]}</span>`).join("")}<span class="lv audit-ok"><i></i>Audit Success</span><span class="lv audit-fail"><i></i>Audit Failure</span><span class="pill counts" style="display:inline-flex"><span class="pill text-error">12 errors</span></span><span class="srcchip" style="--c:var(--color-source-2)"><i></i><span>Application.evtx</span></span></div>
+    <h2>Table</h2>
+    <div class="grid sg-grid" style="height:150px;margin:0"><div class="grid-head"><div style="display:grid;grid-template-columns:190px 130px 90px 1fr">
+      <div class="hc sortable sorted">Time</div><div class="hc">Level</div><div class="hc num">Event ID</div><div class="hc">Message / EventData</div></div></div>
+      <div class="grid-body"><div class="row" style="grid-template-columns:190px 130px 90px 1fr"><div class="c mono">2026-11-01 11:02:13.441</div><div class="c"><span class="lv l2"><i></i>Error</span></div><div class="c mono num"><button class="copy">7031</button></div><div class="c msg">The service terminated <mark>unexpectedly</mark>.</div></div>
+      <div class="row sel" style="grid-template-columns:190px 130px 90px 1fr"><div class="c mono">2026-11-01 11:02:14.002</div><div class="c"><span class="lv audit-fail"><i></i>Audit Failure</span></div><div class="c mono num"><button class="copy">4625</button></div><div class="c msg">An account failed to log on.</div></div>
+      <div class="row ph" style="grid-template-columns:190px 130px 90px 1fr"><div class="c">.</div><div class="c">.</div><div class="c">.</div><div class="c">.</div></div></div></div>
+    <h2>Cards, notes, progress</h2>
+    <div class="sg-row" style="align-items:stretch"><div class="card" style="width:260px"><dl class="kv"><dt>Events</dt><dd class="mono">298,912</dd><dt>Parser</dt><dd>Windows Event Log API</dd></dl><div class="note">File header is marked dirty.</div><div class="note err">3 damaged records were skipped.</div></div>
+      <div class="card" style="width:260px"><div class="ptrack" role="progressbar" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100" aria-label="Example progress"><i style="width:62%"></i></div><p class="hint mt-2">62%</p><div class="ptrack indet mt-3"><i></i></div></div></div>
+    <h2>States</h2>
+    <div class="sg-row" style="align-items:stretch">
+      <div class="sg-panel" style="flex:1"><div class="state"><div class="state-icon"><svg viewBox="0 0 48 48"><circle cx="21" cy="21" r="12" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M30 30l9 9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></div><h2>No events match these filters</h2><p>Loosen or reset the filters.</p><div class="actions"><button class="btn primary">Reset filters</button></div></div></div>
+      <div class="sg-panel" style="flex:1"><div class="state is-error"><div class="state-icon"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M24 15v11" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><circle cx="24" cy="32.5" r="1.8" fill="currentColor"/></svg></div><h2>Couldn't load events</h2><p>Try again.</p><div class="actions"><button class="btn primary">Retry</button></div><details><summary>Technical details</summary><pre>connection refused</pre></details></div></div></div>
+    <h2>Drop zone</h2>
+    <div class="empty-card" style="padding:var(--space-6)"><b>Add event logs to get started</b><p class="accepts">Accepted: <code>.evtx</code> files and <code>.zip</code> archives of them</p></div>
+    <h2>Overlays</h2>
+    <div class="sg-row"><button class="btn secondary" id="sgToast">Show toast</button><button class="btn secondary" id="sgErr">Show error toast</button><button class="btn secondary" id="sgModal">Open confirm dialog</button></div>
+  </div>`;
+  document.getElementById("sgToast").onclick = () => toast("Session reset — add logs to start again", "ok");
+  document.getElementById("sgErr").onclick = () => toast("Security.evtx: access denied", "err");
+  document.getElementById("sgModal").onclick = () => confirmModal("Reset the session?", "This closes all logs and frees memory.", "Reset session", true);
+}
+</script>
+</body>
+</html>
