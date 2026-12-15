@@ -114,7 +114,7 @@ jobs:
       - name: checksums
         run: sha256sum "$ZIP" EVTX_Log_Viewer.exe | tee SHA256SUMS.txt
       - name: attest build provenance
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: |
             ${{ env.ZIP }}
