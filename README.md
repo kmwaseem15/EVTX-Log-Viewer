@@ -101,6 +101,7 @@ The code uses the Go standard library only: no third-party Go modules and no Jav
 | [Privacy Policy](PRIVACY.md) · [Terms of Use](TERMS.md) · [Acceptable Use](ACCEPTABLE_USE.md) | What the app does with data (nothing leaves your PC) and the rules for using it |
 | [Security Policy](SECURITY.md) | Reporting vulnerabilities privately and verifying downloads |
 | [Code Signing Policy](CODE_SIGNING_POLICY.md) | Who signs official builds, and how to check a signature |
+| [Donation & Refund Policy](DONATIONS.md) | How voluntary support payments and refunds work |
 
 The same Help and policy pages are built into the app and work offline.
 
@@ -114,9 +115,10 @@ Free code signing provided by [SignPath.io](https://signpath.io), certificate by
 
 ## Support the project
 
-EVTX Log Viewer is free and open source, and it stays that way. If it saves you time, you can support its development:
+EVTX Log Viewer is free and open source, with no ads, no tracking and no paid tier, and it stays that way. If it saves you time, you can support its development. Support is a voluntary gift; see the [Donation & Refund Policy](DONATIONS.md).
 
-- [Sponsor on GitHub](https://github.com/sponsors/kmwaseem15)
+- **UPI (India):** `khan.1296@superyes`, or scan the QR code on the app's **Support** page (the heart button in the app's header).
+- **Card or PayPal:** links appear on the Support page once they're set up.
 - Star the repository and share it with your team
 - Report bugs and suggest features in [Issues](https://github.com/kmwaseem15/EVTX-Log-Viewer/issues) or [Discussions](https://github.com/kmwaseem15/EVTX-Log-Viewer/discussions)
 

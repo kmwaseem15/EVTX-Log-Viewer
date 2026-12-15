@@ -1,6 +1,6 @@
 # Acceptable Use Policy
 
-**EVTX Log Viewer** · Effective 11 December 2026
+**EVTX Log Viewer** · Effective 16 December 2026
 
 EVTX Log Viewer is built for system administrators, support engineers and security teams to troubleshoot Windows and investigate incidents. This policy describes uses that are **not** allowed. It applies together with the [Terms of Use](TERMS.md) and the open-source licence.
 
@@ -19,10 +19,12 @@ EVTX Log Viewer is built for system administrators, support engineers and securi
 4. **Harmful distribution.** Do not distribute a modified build that contains malware, spyware or hidden data collection. Do not distribute modified builds that remove the privacy guarantees described in the [Privacy Policy](PRIVACY.md) while still using the project's name.
 5. **Misrepresentation.** Do not present a modified version as the official EVTX Log Viewer, remove or alter copyright and licence notices, or claim authorship of the original project.
 6. **Illegal purposes.** Do not use the app for any purpose that is illegal where you are, or where the data or systems are.
+7. **Payment fraud and fake fundraising.** Do not send support payments with stolen cards or accounts, or with money from unlawful sources, and do not use them to launder money. Do not collect money in the project's name, or show your own payment details as the project's.
+8. **Attacking the websites.** Do not attack, overload or disrupt the project's websites, or test them for weaknesses outside the [Security Policy](SECURITY.md).
 
 ## Reporting misuse
 
-If you see the project's name or code being misused, for example a fake "official" download, a build containing malware, or the original attribution removed, please report it through the repository at [github.com/kmwaseem15/EVTX-Log-Viewer](https://github.com/kmwaseem15/EVTX-Log-Viewer). Report security problems privately as described in the [Security Policy](SECURITY.md).
+If you see the project's name or code being misused, for example a fake "official" download, a build containing malware, or the original attribution removed, please report it through the repository at [github.com/kmwaseem15/EVTX-Log-Viewer](https://github.com/kmwaseem15/EVTX-Log-Viewer) or by email to **khanwaseem0215@gmail.com**. Official payment details are only those shown on the app's own *Support* page. Report security problems privately as described in the [Security Policy](SECURITY.md).
 
 ## Consequences
 

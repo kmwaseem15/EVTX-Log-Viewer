@@ -21,6 +21,8 @@ PAGES = [  # (source, output, nav label)
     ("ACCEPTABLE_USE.md", "acceptable-use.html", "Acceptable use"),
     ("SECURITY.md", "security.html", "Security"),
     ("THIRD_PARTY_NOTICES.md", "notices.html", "Notices"),
+    ("DONATIONS.md", "donations.html", "Donations"),
+    ("docs/support.body.html", "support.html", "Support"),  # hand-written body + support.js
 ]
 LINKMAP = {src: out for src, out, _ in PAGES}
 
@@ -33,14 +35,19 @@ def render(src, out, label, ver):
     md = open(os.path.join(ROOT, src), encoding="utf-8").read()
     conv = markdown.Markdown(extensions=["tables", "toc", "fenced_code", "sane_lists"],
                              extension_configs={"toc": {"toc_depth": "2-2", "permalink": False}})
-    body = conv.convert(md)
-    title = re.search(r"^# (.+)$", md, re.M).group(1)
+    raw = src.endswith(".html")
+    body = md if raw else conv.convert(md)
+    title = re.search(r"<h1[^>]*>(.+?)</h1>", md).group(1) if raw else re.search(r"^# (.+)$", md, re.M).group(1)
     # links: repo .md files -> local pages; external links open in a new tab
     for s, o in LINKMAP.items():
         body = body.replace(f'href="{s}', f'href="{o}')
+    # other repository documents (TRADEMARKS.md, CONTRIBUTING.md, …) live on GitHub only
+    body = re.sub(r'href="([A-Za-z_]+\.md)(#[^"]*)?"', r'href="https://github.com/kmwaseem15/EVTX-Log-Viewer/blob/main/\1\2"', body)
     body = re.sub(r'<a href="(https?://[^"]+)"', r'<a href="\1" target="_blank" rel="noopener noreferrer"', body)
     body = re.sub(r"<table>", '<div class="tablewrap"><table>', body).replace("</table>", "</table></div>")
-    toc = conv.toc if "<li>" in conv.toc else ""
+    toc = "" if raw else (conv.toc if "<li>" in conv.toc else "")
+    extra_head = '\n<link rel="stylesheet" href="support.css">' if out == "support.html" else ""
+    extra_body = '\n<script src="vendor/qrcode.js"></script>\n<script src="support.js"></script>' if out == "support.html" else ""
     nav = "".join(f'<a href="{o}"{" aria-current=\"page\"" if o == out else ""}>{html.escape(l)}</a>' for _, o, l in PAGES)
     page = f'''<!doctype html>
 <html lang="en">
@@ -52,7 +59,7 @@ def render(src, out, label, ver):
 <meta name="color-scheme" content="light dark">
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="doc.css">
-<script src="doc.js"></script>
+<script src="doc.js"></script>{extra_head}
 </head>
 <body>
 <header class="dochead">
@@ -63,7 +70,7 @@ def render(src, out, label, ver):
   {f'<aside class="doctoc" aria-label="On this page"><div class="toch">On this page</div>{toc}</aside>' if toc and src in ("HELP.md", "PRIVACY.md", "TERMS.md") else ''}
   <main class="doc">{body}</main>
 </div>
-<footer class="docfoot">© 2026 Khan Waseem and contributors · Open source · <a href="https://github.com/kmwaseem15/EVTX-Log-Viewer" target="_blank" rel="noopener noreferrer">github.com/kmwaseem15/EVTX-Log-Viewer</a> · Runs locally — no data leaves this computer</footer>
+<footer class="docfoot">© 2026 Khan Waseem and contributors · Open source · <a href="https://github.com/kmwaseem15/EVTX-Log-Viewer" target="_blank" rel="noopener noreferrer">github.com/kmwaseem15/EVTX-Log-Viewer</a> · Runs locally — no data leaves this computer</footer>{extra_body}
 </body>
 </html>
 '''

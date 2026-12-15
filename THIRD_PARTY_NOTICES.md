@@ -7,6 +7,7 @@
 | Go programming language, standard library and runtime | The EXE itself: HTTP server, file and zip handling, cryptography | BSD 3-Clause (below) | Copyright 2009 The Go Authors |
 | Inter typeface | Interface text | SIL Open Font License 1.1 | Copyright 2016 The Inter Project Authors (github.com/rsms/inter) |
 | JetBrains Mono typeface | Monospaced text (times, IDs, XML) | SIL Open Font License 1.1 | Copyright 2020 The JetBrains Mono Project Authors (github.com/JetBrains/JetBrainsMono) |
+| QR Code Generator for JavaScript (`vendor/qrcode.js`, v1.4.4) | Drawing the UPI QR code on the Support page, locally | MIT (below) | Copyright (c) 2009 Kazuhiko Arase |
 
 **Windows Event Log API** (`wevtapi.dll`): on Windows, the app calls this system library, which is part of Microsoft Windows, to read logs and render messages. The library is **not** distributed with the app.
 
@@ -43,6 +44,18 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
+
+## QR Code Generator for JavaScript: MIT License
+
+Copyright (c) 2009 Kazuhiko Arase
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+The word "QR Code" is a registered trademark of DENSO WAVE INCORPORATED.
 
 ## Inter and JetBrains Mono: SIL Open Font License 1.1
 

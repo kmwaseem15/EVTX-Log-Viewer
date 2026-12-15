@@ -520,3 +520,5 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
 
 /* support link: quiet, same weight as the other footer links */
 .toast.support a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+a.icon-btn{text-decoration:none}
+.support-btn:hover{color:#e0457b}
