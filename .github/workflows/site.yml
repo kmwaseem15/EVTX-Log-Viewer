@@ -1,0 +1,52 @@
+# Copyright 2026 Khan Waseem · SPDX-License-Identifier: Apache-2.0
+name: Website
+# Builds the browser edition (site/build_site.py) on every change to main and
+# deploys it to Cloudflare Pages once the CLOUDFLARE_API_TOKEN secret and the
+# CLOUDFLARE_ACCOUNT_ID variable exist. Until then it only builds the site and
+# keeps it as a downloadable artifact. Setup: docs/WEBSITE_SETUP.md
+on:
+  push:
+    branches: [main]
+    paths: ["web/**", "site/**", "*.go", "internal/**", "go.mod", ".github/workflows/site.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: website
+  cancel-in-progress: true
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    env:
+      DEPLOY: ${{ vars.CLOUDFLARE_ACCOUNT_ID != '' }}
+      PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT || 'evtx-log-viewer' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24.7"
+      - name: build the site
+        env:
+          SUPPORT_URL: ${{ vars.SUPPORT_URL }}
+        run: python3 site/build_site.py --out dist/site
+      - name: keep the site as an artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: evtx-log-viewer-site
+          path: dist/site
+          retention-days: 30
+      - name: create the Pages project (first deploy only)
+        if: env.DEPLOY == 'true'
+        continue-on-error: true
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages project create ${{ env.PROJECT }} --production-branch=main
+      - name: deploy to Cloudflare Pages
+        if: env.DEPLOY == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist/site --project-name=${{ env.PROJECT }} --branch=main --commit-dirty=true

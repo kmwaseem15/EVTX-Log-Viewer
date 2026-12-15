@@ -511,7 +511,12 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
 .mi[disabled]{opacity:.45;cursor:not-allowed}
 .empty-links{display:flex;gap:var(--space-4);justify-content:center;margin-top:var(--space-6);font-size:var(--text-xs)}
 .empty-links a,.help-links a{color:var(--color-text-tertiary);text-decoration:none}
+.empty-foot a{color:var(--color-text-secondary);text-decoration:underline;text-underline-offset:2px}
+.empty-foot a:hover{color:var(--color-text)}
 .empty-links a:hover,.help-links a:hover{color:var(--color-text);text-decoration:underline;text-underline-offset:2px}
 .help-links{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4);margin-top:var(--space-4);padding-top:var(--space-3);border-top:1px solid var(--color-border);font-size:var(--text-sm)}
 .help-legal{margin:var(--space-4) 0 0;font-size:var(--text-xs);color:var(--color-text-tertiary)}
 .help-legal a{color:inherit}
+
+/* support link: quiet, same weight as the other footer links */
+.toast.support a{color:inherit;text-decoration:underline;text-underline-offset:2px}

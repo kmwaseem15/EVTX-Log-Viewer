@@ -12,3 +12,7 @@ __pycache__/
 .vscode/
 .idea/
 build/icon/icon-1024.png
+
+# web edition build output
+dist/
+*.wasm

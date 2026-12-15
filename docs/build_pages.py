@@ -25,7 +25,7 @@ PAGES = [  # (source, output, nav label)
 LINKMAP = {src: out for src, out, _ in PAGES}
 
 def version():
-    src = open(os.path.join(ROOT, "main.go"), encoding="utf-8").read()
+    src = open(os.path.join(ROOT, "version.go"), encoding="utf-8").read()
     m = re.search(r'appVersion = "([^"]+)"', src)
     return m.group(1) if m else ""
 

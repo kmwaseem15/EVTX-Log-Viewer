@@ -61,7 +61,7 @@ Never commit the token to the repository.
 
 ## 5. Release with signing
 
-1. Bump the version (`main.go` `appVersion` and `build/versioninfo.json`), merge to `main`, and publish a release with a new tag.
+1. Bump the version (`version.go` `appVersion` and `build/versioninfo.json`), merge to `main`, and publish a release with a new tag.
 2. The Release workflow builds the EXE and sends it to SignPath, then waits up to 4 hours.
 3. Approve the signing request in app.signpath.io (you get an email).
 4. The workflow publishes the signed `EVTX_Log_Viewer.exe`, `SHA256SUMS.txt` and `REPRODUCIBLE_BUILD.txt`.

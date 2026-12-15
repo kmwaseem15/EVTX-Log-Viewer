@@ -8,6 +8,11 @@
 // has no window of its own (GUI subsystem); it stops when "Shut down" is
 // pressed in the UI or shortly after the last browser tab is closed. Nothing is installed and nothing is written outside
 // %TEMP%\EVTX_Log_Viewer\<session>, which is removed on exit.
+//
+// The browser edition (GOOS=js GOARCH=wasm) uses main_wasm.go instead.
+
+//go:build !js
+
 package main
 
 import (
@@ -22,16 +27,11 @@ import (
 	"os/signal"
 	"path/filepath"
 	"runtime/debug"
-	"strconv"
 	"strings"
 	"sync"
 	"syscall"
 	"time"
 )
-
-const appName = "EVTX Log Viewer"
-
-var appVersion = "4.4.1"
 
 func main() {
 	port := flag.Int("port", 0, "TCP port to listen on (0 = random free port)")
@@ -170,18 +170,6 @@ func cleanupStale(root string) {
 			os.RemoveAll(filepath.Join(root, e.Name()))
 		}
 	}
-}
-
-func staleSession(e os.DirEntry, now time.Time, alive func(int) bool) bool {
-	if info, err := e.Info(); err == nil && now.Sub(info.ModTime()) > 12*time.Hour {
-		return true
-	}
-	parts := strings.SplitN(strings.TrimPrefix(e.Name(), "session-"), "-", 2)
-	pid, err := strconv.Atoi(parts[0])
-	if err != nil || pid <= 0 {
-		return false // unknown layout: age rule only
-	}
-	return pid != os.Getpid() && !alive(pid)
 }
 
 func fatal(msg string) {
