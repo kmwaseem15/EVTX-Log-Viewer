@@ -1,16 +1,35 @@
+# Copyright 2026 Khan Waseem · SPDX-License-Identifier: Apache-2.0
 name: Release
+# Builds the EXE for a version tag and attaches it to the GitHub release,
+# with SHA256SUMS.txt and a signed build-provenance attestation.
+# Runs when a release is published in the web UI, when a vX.Y.Z tag is pushed,
+# or manually (Actions → Release → Run workflow) for an existing tag.
 on:
+  release:
+    types: [published]
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to build, e.g. v4.4.1"
+        required: true
 permissions:
-  contents: write        # create the release
+  contents: write        # create the release / upload assets
   id-token: write        # sign the provenance attestation
   attestations: write    # store it
+concurrency:
+  group: release-${{ github.event.release.tag_name || inputs.tag || github.ref_name }}
+  cancel-in-progress: false
 jobs:
   release:
     runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
       - uses: actions/setup-go@v5
         with:
           go-version: "1.24.7"
@@ -25,14 +44,14 @@ jobs:
         uses: actions/attest-build-provenance@v2
         with:
           subject-path: EVTX_Log_Viewer.exe
-      - name: publish release
+      - name: publish assets
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" EVTX_Log_Viewer.exe SHA256SUMS.txt \
-            --title "EVTX Log Viewer ${GITHUB_REF_NAME}" \
-            --notes "Portable Windows Event Log viewer. Download **EVTX_Log_Viewer.exe**, check it against **SHA256SUMS.txt**, and double-click it.
-
-          Verify provenance: \`gh attestation verify EVTX_Log_Viewer.exe -R ${GITHUB_REPOSITORY}\`
-          Docs: [Help](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/blob/main/HELP.md) · [Privacy](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/blob/main/PRIVACY.md) · [Security](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/blob/main/SECURITY.md) · License: Apache-2.0" \
-            --verify-tag
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" EVTX_Log_Viewer.exe SHA256SUMS.txt --clobber
+          else
+            gh release create "$TAG" EVTX_Log_Viewer.exe SHA256SUMS.txt \
+              --title "EVTX Log Viewer $TAG" --verify-tag \
+              --notes "Download **EVTX_Log_Viewer.exe**, check it against **SHA256SUMS.txt**, and double-click it. Verify provenance: \`gh attestation verify EVTX_Log_Viewer.exe -R ${GITHUB_REPOSITORY}\`"
+          fi

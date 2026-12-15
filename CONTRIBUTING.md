@@ -49,4 +49,4 @@ Contributions are accepted under the Apache License 2.0, the same as the rest of
 
 ## Releases
 
-Only the maintainer creates releases, by pushing a version tag (`vX.Y.Z`). The release workflow builds the EXE on GitHub Actions and publishes it with `SHA256SUMS.txt` and a signed build-provenance attestation.
+Only the maintainer creates releases: publish a release for a new `vX.Y.Z` tag on GitHub (or push the tag). The release workflow then builds the EXE on GitHub Actions and publishes it with `SHA256SUMS.txt` and a signed build-provenance attestation.
