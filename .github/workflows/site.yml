@@ -21,7 +21,7 @@ jobs:
       DEPLOY: ${{ vars.CLOUDFLARE_ACCOUNT_ID != '' }}
       PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT || 'evtx-log-viewer' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-go@v5
         with:
           go-version: "1.24.7"
