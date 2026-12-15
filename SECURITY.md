@@ -34,7 +34,7 @@ You can expect an acknowledgement within **7 days**, and a fix or an agreed plan
 
 ## Verifying a download
 
-Official builds are published only on the repository's **Releases** page. Each release includes `SHA256SUMS.txt`. The build is reproducible, so building the published source with `Build.bat` gives the same SHA-256 as the official EXE.
+Official builds are published only on the repository's **Releases** page. Each release includes `SHA256SUMS.txt`. The build is reproducible, so building the published source with `Build.bat` gives the same SHA-256 as an unsigned official EXE. Releases signed through the SignPath Foundation also include `REPRODUCIBLE_BUILD.txt` with the SHA-256 of that unsigned build, and show **SignPath Foundation** under *Properties → Digital Signatures*. See the [Code Signing Policy](https://github.com/kmwaseem15/EVTX-Log-Viewer/blob/main/CODE_SIGNING_POLICY.md).
 
 Check a download in PowerShell:
 

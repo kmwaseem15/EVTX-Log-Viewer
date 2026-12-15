@@ -1,14 +1,19 @@
 # Copyright 2026 Khan Waseem · SPDX-License-Identifier: Apache-2.0
 name: Release
-# Builds the EXE for a version tag and attaches it to the GitHub release,
-# with SHA256SUMS.txt and a signed build-provenance attestation.
-# Runs when a release is published in the web UI, when a vX.Y.Z tag is pushed,
-# or manually (Actions → Release → Run workflow) for an existing tag.
+# Builds the EXE for a release tag, code-signs it through SignPath (once that is
+# set up), and attaches it to the GitHub release with SHA256SUMS.txt and a
+# signed build-provenance attestation.
+#
+# Runs when a release is published (web UI or `gh release create`), or manually
+# (Actions → Release → Run workflow) for an existing tag. It does not also run on
+# tag pushes, so one release never asks for two signing approvals.
+#
+# Code signing switches on by itself when the repository variable
+# SIGNPATH_ORGANIZATION_ID and the secret SIGNPATH_API_TOKEN exist.
+# Setup steps: docs/CODE_SIGNING_SETUP.md
 on:
   release:
     types: [published]
-  push:
-    tags: ["v*"]
   workflow_dispatch:
     inputs:
       tag:
@@ -18,14 +23,16 @@ permissions:
   contents: write        # create the release / upload assets
   id-token: write        # sign the provenance attestation
   attestations: write    # store it
+  actions: read          # lets SignPath fetch the unsigned build artifact
 concurrency:
-  group: release-${{ github.event.release.tag_name || inputs.tag || github.ref_name }}
+  group: release-${{ github.event.release.tag_name || inputs.tag }}
   cancel-in-progress: false
 jobs:
   release:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-latest   # SignPath's free OSS signing requires GitHub-hosted runners
     env:
-      TAG: ${{ github.event.release.tag_name || inputs.tag || github.ref_name }}
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      SIGN: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,7 +44,49 @@ jobs:
         run: go test -count=1 ./...
       - name: build (reproducible)
         env: { GOOS: windows, GOARCH: amd64, CGO_ENABLED: "0" }
-        run: go build -trimpath -buildvcs=false -ldflags "-s -w -H windowsgui" -o EVTX_Log_Viewer.exe .
+        run: |
+          go build -trimpath -buildvcs=false -ldflags "-s -w -H windowsgui" -o EVTX_Log_Viewer.exe .
+          sha256sum EVTX_Log_Viewer.exe | tee unsigned.sha256
+
+      # ---- code signing (SignPath Foundation) -------------------------------
+      - name: upload unsigned build for signing
+        if: env.SIGN == 'true'
+        id: unsigned
+        uses: actions/upload-artifact@v7
+        with:
+          path: EVTX_Log_Viewer.exe
+          archive: false
+      - name: sign with SignPath (waits for maintainer approval)
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'EVTX-Log-Viewer' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          skip-decompress: true
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 14400   # 4 h to approve the request
+          output-artifact-directory: signed
+          parameters: |
+            version: "${{ env.TAG }}"
+      - name: use the signed EXE
+        if: env.SIGN == 'true'
+        run: |
+          mv -f signed/EVTX_Log_Viewer.exe EVTX_Log_Viewer.exe
+          {
+            echo "EVTX Log Viewer ${TAG}: reproducible build record"
+            echo
+            echo "The published EVTX_Log_Viewer.exe is Authenticode-signed by SignPath Foundation."
+            echo "Signing adds a signature to the file, so its SHA-256 differs from a plain build."
+            echo "Building tag ${TAG} with Build.bat (or the command in README.md) gives this"
+            echo "unsigned EXE, byte for byte:"
+            echo
+            cat unsigned.sha256
+          } > REPRODUCIBLE_BUILD.txt
+      # -------------------------------------------------------------------------
+
       - name: checksums
         run: sha256sum EVTX_Log_Viewer.exe | tee SHA256SUMS.txt
       - name: attest build provenance
@@ -48,10 +97,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          files="EVTX_Log_Viewer.exe SHA256SUMS.txt"
+          [ -f REPRODUCIBLE_BUILD.txt ] && files="$files REPRODUCIBLE_BUILD.txt"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" EVTX_Log_Viewer.exe SHA256SUMS.txt --clobber
+            gh release upload "$TAG" $files --clobber
           else
-            gh release create "$TAG" EVTX_Log_Viewer.exe SHA256SUMS.txt \
+            gh release create "$TAG" $files \
               --title "EVTX Log Viewer $TAG" --verify-tag \
-              --notes "Download **EVTX_Log_Viewer.exe**, check it against **SHA256SUMS.txt**, and double-click it. Verify provenance: \`gh attestation verify EVTX_Log_Viewer.exe -R ${GITHUB_REPOSITORY}\`"
+              --notes "Download **EVTX_Log_Viewer.exe**, check it against **SHA256SUMS.txt**, and double-click it. Verify provenance: \`gh attestation verify EVTX_Log_Viewer.exe -R ${GITHUB_REPOSITORY}\`. Code signing policy: https://github.com/${GITHUB_REPOSITORY}/blob/main/CODE_SIGNING_POLICY.md"
           fi

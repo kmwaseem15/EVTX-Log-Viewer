@@ -46,7 +46,7 @@
 <li><strong>Read-only:</strong> original log files are never modified.</li>
 </ul>
 <h2 id="verifying-a-download">Verifying a download</h2>
-<p>Official builds are published only on the repository's <strong>Releases</strong> page. Each release includes <code>SHA256SUMS.txt</code>. The build is reproducible, so building the published source with <code>Build.bat</code> gives the same SHA-256 as the official EXE.</p>
+<p>Official builds are published only on the repository's <strong>Releases</strong> page. Each release includes <code>SHA256SUMS.txt</code>. The build is reproducible, so building the published source with <code>Build.bat</code> gives the same SHA-256 as an unsigned official EXE. Releases signed through the SignPath Foundation also include <code>REPRODUCIBLE_BUILD.txt</code> with the SHA-256 of that unsigned build, and show <strong>SignPath Foundation</strong> under <em>Properties → Digital Signatures</em>. See the <a href="https://github.com/kmwaseem15/EVTX-Log-Viewer/blob/main/CODE_SIGNING_POLICY.md" target="_blank" rel="noopener noreferrer">Code Signing Policy</a>.</p>
 <p>Check a download in PowerShell:</p>
 <pre><code class="language-powershell">Get-FileHash .\EVTX_Log_Viewer.exe -Algorithm SHA256
 </code></pre>

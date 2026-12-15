@@ -154,7 +154,7 @@ Details: [Privacy Policy](PRIVACY.md) · [Terms of Use](TERMS.md) · [Acceptable
 
 | Problem | What to do |
 |---|---|
-| Windows shows "Windows protected your PC" (SmartScreen) | The EXE is unsigned. Check its SHA-256 against `SHA256SUMS.txt` (see the [Security Policy](SECURITY.md)), then *More info → Run anyway*, or build it yourself with `Build.bat`. |
+| Windows shows "Windows protected your PC" (SmartScreen) | The EXE is unsigned, or newly signed and still building reputation. Check its SHA-256 against `SHA256SUMS.txt` (see the [Security Policy](SECURITY.md)), then *More info → Run anyway*, or build it yourself with `Build.bat`. |
 | The browser didn't open | Run with `--console` and open the address it prints. |
 | "This page needs a session key" | The tab has no session (for example, a different browser or a bookmarked address). Double-click the EXE again. |
 | "EVTX Log Viewer has stopped" | It was shut down, or stopped after its tab was closed. Start the EXE again. |
