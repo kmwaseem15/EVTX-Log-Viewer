@@ -87,22 +87,51 @@ jobs:
           } > REPRODUCIBLE_BUILD.txt
       # -------------------------------------------------------------------------
 
+      - name: package the Windows zip
+        run: |
+          ZIP="EVTX_Log_Viewer-${TAG#v}-windows-x64.zip"
+          echo "ZIP=$ZIP" >> "$GITHUB_ENV"
+          mkdir pkg
+          cp EVTX_Log_Viewer.exe LICENSE NOTICE pkg/
+          cat > pkg/README-FIRST.txt <<EOF
+          EVTX Log Viewer ${TAG}
+          https://github.com/${GITHUB_REPOSITORY}
+
+          1. Double-click EVTX_Log_Viewer.exe. Your browser opens the viewer.
+          2. Close the browser tab when you are done; the app stops by itself
+             about a minute later.
+
+          If Windows shows "Windows protected your PC": the EXE is not code-signed
+          yet. Check the zip against SHA256SUMS.txt on the release page, then
+          choose "More info" > "Run anyway".
+
+          To avoid the warning entirely, build the EXE yourself from the release's
+          "Source code (zip)" with Build.bat (steps in README.md on the project page).
+          Your logs never leave this computer. Licensed under Apache-2.0.
+          EOF
+          sed -i 's/^          //; s/$/\r/' pkg/README-FIRST.txt
+          (cd pkg && zip -X -q "../$ZIP" EVTX_Log_Viewer.exe README-FIRST.txt LICENSE NOTICE)
       - name: checksums
-        run: sha256sum EVTX_Log_Viewer.exe | tee SHA256SUMS.txt
+        run: sha256sum "$ZIP" EVTX_Log_Viewer.exe | tee SHA256SUMS.txt
       - name: attest build provenance
         uses: actions/attest-build-provenance@v2
         with:
-          subject-path: EVTX_Log_Viewer.exe
+          subject-path: |
+            ${{ env.ZIP }}
+            EVTX_Log_Viewer.exe
       - name: publish assets
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          files="EVTX_Log_Viewer.exe SHA256SUMS.txt"
+          files="$ZIP SHA256SUMS.txt"
           [ -f REPRODUCIBLE_BUILD.txt ] && files="$files REPRODUCIBLE_BUILD.txt"
+          notes="**Web edition:** no download needed (see README). **Windows:** build from the *Source code (zip)* with Build.bat (no SmartScreen warning), or download **$ZIP**, check it against **SHA256SUMS.txt**, extract and run EVTX_Log_Viewer.exe. Steps: https://github.com/${GITHUB_REPOSITORY}#get-it"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" $files --clobber
+            # remove assets from older release layouts (e.g. a bare EXE)
+            gh release view "$TAG" --json assets -q '.assets[].name' | while read -r a; do
+              case " $files " in *" $a "*) ;; *) gh release delete-asset "$TAG" "$a" -y ;; esac
+            done
           else
-            gh release create "$TAG" $files \
-              --title "EVTX Log Viewer $TAG" --verify-tag \
-              --notes "Download **EVTX_Log_Viewer.exe**, check it against **SHA256SUMS.txt**, and double-click it. Verify provenance: \`gh attestation verify EVTX_Log_Viewer.exe -R ${GITHUB_REPOSITORY}\`. Code signing policy: https://github.com/${GITHUB_REPOSITORY}/blob/main/CODE_SIGNING_POLICY.md"
+            gh release create "$TAG" $files --title "EVTX Log Viewer $TAG" --verify-tag --notes "$notes"
           fi

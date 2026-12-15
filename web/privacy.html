@@ -20,6 +20,7 @@
 <ul>
 <li><a href="#1-who-we-are">1. Who we are</a></li>
 <li><a href="#2-data-the-app-handles-and-where-it-stays">2. Data the app handles, and where it stays</a></li>
+<li><a href="#2a-the-web-edition">2a. The web edition</a></li>
 <li><a href="#3-what-the-app-never-does">3. What the app never does</a></li>
 <li><a href="#4-personal-data-inside-event-logs">4. Personal data inside event logs</a></li>
 <li><a href="#5-how-this-fits-data-protection-laws">5. How this fits data protection laws</a></li>
@@ -33,9 +34,9 @@
 </div>
 </aside>
   <main class="doc"><h1 id="privacy-policy">Privacy Policy</h1>
-<p><strong>EVTX Log Viewer</strong> · Effective 11 December 2026 · Applies to version 4.4.0 and later</p>
+<p><strong>EVTX Log Viewer</strong> · Effective 16 December 2026 · Applies to version 4.4.0 and later, desktop and web editions</p>
 <blockquote>
-<p><strong>In short:</strong> EVTX Log Viewer runs entirely on your own computer. It has no accounts, no telemetry, no analytics, no advertising and no update checks, and it makes <strong>no network connections to the internet</strong>. The author never receives your event logs or any information about you or your use of the app.</p>
+<p><strong>In short:</strong> EVTX Log Viewer runs entirely on your own computer. It has no accounts, no telemetry, no analytics, no advertising and no update checks, and it makes <strong>no network connections to the internet</strong>. The author never receives your event logs or any information about you or your use of the app. The web edition works the same way inside your browser; see <a href="#2a-the-web-edition">section 2a</a>.</p>
 </blockquote>
 <h2 id="1-who-we-are">1. Who we are</h2>
 <p>EVTX Log Viewer ("the app") is an open-source (Apache-2.0) Windows event log viewer created and maintained by <strong>Khan Waseem</strong> (<a href="https://github.com/kmwaseem15/EVTX-Log-Viewer" target="_blank" rel="noopener noreferrer">github.com/kmwaseem15/EVTX-Log-Viewer</a>). In this policy, "we" and "the author" mean the author and maintainers of the project. "You" means the person or organisation using the app.</p>
@@ -97,9 +98,17 @@
 </tbody>
 </table></div>
 <p>The preferences file <strong>never contains event log content</strong>. It holds display settings and the filter text of presets you save yourself.</p>
+<h2 id="2a-the-web-edition">2a. The web edition</h2>
+<p>The web edition is the same app running inside your browser tab (WebAssembly). The website is static files with no server-side code.</p>
+<ul>
+<li><strong>Your logs stay on your device.</strong> Files you add are read into the tab's memory and processed there. They are never uploaded, and they disappear when you close or reload the tab.</li>
+<li><strong>Preferences</strong> (theme, time zone, columns, saved filter presets) are kept in your browser's local storage for the site, and a single flag records that the one-time "support the project" note was shown. You can clear these through your browser's site data settings.</li>
+<li><strong>Hosting.</strong> The site is served by Cloudflare Pages. Like any web host, Cloudflare processes technical request data (such as your IP address, browser type and the time of the request) to deliver the pages and protect against abuse, under the <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare Privacy Policy</a>. This happens only when the page's files are loaded, never for your logs. The author doesn't use analytics, cookies or tracking on the site.</li>
+<li><strong>Support links</strong> go to an external page (such as GitHub Sponsors) only if you click them; that site's own privacy policy then applies.</li>
+</ul>
 <h2 id="3-what-the-app-never-does">3. What the app never does</h2>
 <ul>
-<li>It makes <strong>no outbound network connections</strong>. It listens only on <code>127.0.0.1</code> (your own computer) on a random port, and refuses requests that come from other addresses or carry other host names.</li>
+<li>It makes <strong>no outbound network connections</strong> (the web edition loads only its own page files from the website). The desktop edition listens only on <code>127.0.0.1</code> (your own computer) on a random port, and refuses requests that come from other addresses or carry other host names.</li>
 <li>It does <strong>not</strong> send telemetry, crash reports, usage statistics or analytics, and it never checks for updates.</li>
 <li>It does <strong>not</strong> use advertising, tracking cookies, fingerprinting or third-party services, and it loads no fonts, scripts or images from the internet.</li>
 <li>It does <strong>not</strong> modify, delete or write to your original event log files. It only reads them.</li>

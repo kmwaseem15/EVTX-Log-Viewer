@@ -5,7 +5,7 @@
 <h1 align="center">EVTX Log Viewer</h1>
 
 <p align="center">
-  A fast, portable Windows Event Log (<code>.evtx</code>) viewer. One EXE, nothing to install, and your logs never leave your computer.
+  A fast Windows Event Log (<code>.evtx</code>) viewer for your browser or desktop. Nothing to install, and your logs never leave your computer.
 </p>
 
 <p align="center">
@@ -37,13 +37,36 @@ Event Viewer is slow with big logs, and it can't put System, Application and Sec
 - **Private by design:** no internet connections, no telemetry, no accounts. Original logs are only read, never changed. Temporary copies are deleted automatically.
 - Light and dark themes, keyboard shortcuts, and accessible (WCAG 2.2 AA) contrast and focus.
 
-## Download and run
+## Get it
 
-1. Download `EVTX_Log_Viewer.exe` and `SHA256SUMS.txt` from the [latest release](https://github.com/kmwaseem15/EVTX-Log-Viewer/releases/latest).
-2. **Verify it** (PowerShell): `Get-FileHash .\EVTX_Log_Viewer.exe -Algorithm SHA256`. The hash must match `SHA256SUMS.txt`. Each release also carries a signed build-provenance attestation, which you can check with `gh attestation verify EVTX_Log_Viewer.exe -R kmwaseem15/EVTX-Log-Viewer`.
-3. Double-click it. Your browser opens the viewer. Close the tab when you're done, and the app stops by itself.
+EVTX Log Viewer comes in two editions built from the same code.
 
-> **Windows SmartScreen.** Code signing through the [SignPath Foundation](https://signpath.org) is being set up (see the [code signing policy](CODE_SIGNING_POLICY.md)). Until a release is signed, Windows may show *"Windows protected your PC"*. Verify the hash, then choose *More info → Run anyway*, or build it yourself (below). A signed EXE shows **SignPath Foundation** under *Properties → Digital Signatures*.
+### Web edition
+
+Runs entirely in your browser, with nothing to install. Your logs are read on your own device and never uploaded: the site is static files with no server behind it, and closing or reloading the tab clears everything. Use a current Edge, Chrome, Firefox or Safari.
+
+The web edition opens `.evtx` and `.zip` files. It can't read this PC's live event logs, and events show their EventData fields but not the formatted message text, which only Windows can supply. Very large logs (more than a few hundred MB) work better in the desktop edition.
+
+The web address will be added here once the site is live. To run it yourself, see [Build the web edition](#build-the-web-edition).
+
+### Desktop edition
+
+A single portable EXE for Windows. It adds reading this PC's live event logs, formatted message text, and opening files of any size in place.
+
+**Option A — build it yourself (recommended, no SmartScreen warning).** Windows doesn't flag a program built on the same PC.
+
+1. Download **Source code (zip)** from the [latest release](https://github.com/kmwaseem15/EVTX-Log-Viewer/releases/latest), or `git clone` the repository.
+2. Right-click the zip → **Properties** → tick **Unblock** → **OK**. In PowerShell: `Unblock-File .\EVTX-Log-Viewer-*.zip`. This clears the "downloaded from the internet" mark so Windows doesn't block `Build.bat`.
+3. Extract the zip and double-click **`Build.bat`**. The first run downloads portable Go (about 75 MB, checksum-verified) into `.toolchain\`; later builds take seconds.
+4. Double-click the new **`EVTX_Log_Viewer.exe`**. Your browser opens the viewer. Close the tab when you're done, and the app stops by itself about a minute later.
+
+**Option B — prebuilt.**
+
+1. Download `EVTX_Log_Viewer-<version>-windows-x64.zip` and `SHA256SUMS.txt` from the [latest release](https://github.com/kmwaseem15/EVTX-Log-Viewer/releases/latest).
+2. Check the zip in PowerShell: `Get-FileHash .\EVTX_Log_Viewer-*-windows-x64.zip`. The hash must match `SHA256SUMS.txt`. You can also check the signed build-provenance attestation: `gh attestation verify EVTX_Log_Viewer-<version>-windows-x64.zip -R kmwaseem15/EVTX-Log-Viewer`.
+3. Extract it and double-click `EVTX_Log_Viewer.exe`. The EXE isn't code-signed yet, so Windows may show *"Windows protected your PC"*: choose *More info → Run anyway*.
+
+> **Code signing.** Signing through the [SignPath Foundation](https://signpath.org) is planned (see the [code signing policy](CODE_SIGNING_POLICY.md)). A signed EXE shows **SignPath Foundation** under *Properties → Digital Signatures*.
 
 **Requirements:** Windows 10 (1803+), Windows 11 or Windows Server 2016+, 64-bit, and a current Edge, Chrome or Firefox. Administrator rights are only needed to read this PC's live Security log.
 
@@ -57,6 +80,15 @@ The build is **reproducible**: the same source and Go version always produce a b
   GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -buildvcs=false -ldflags "-s -w -H windowsgui" -o EVTX_Log_Viewer.exe .
   ```
 - **Tests:** `go test -race ./...`
+
+### Build the web edition
+
+```sh
+python3 site/build_site.py            # writes dist/site/
+python3 -m http.server -d dist/site   # then open http://localhost:8000
+```
+
+`main_wasm.go` runs the same Go server code inside the browser (WebAssembly), and `site/web-shim.js` answers the app's `/api` calls in the page with an in-memory file system. Deployment to Cloudflare Pages is in [docs/WEBSITE_SETUP.md](docs/WEBSITE_SETUP.md).
 
 The code uses the Go standard library only: no third-party Go modules and no JavaScript frameworks.
 

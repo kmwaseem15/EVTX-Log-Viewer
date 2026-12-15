@@ -9,6 +9,24 @@
 
 const $ = id => document.getElementById(id);
 let TOKEN = ""; // per-launch CSRF token, fetched at boot (never in a URL)
+// Browser edition: the same app compiled to WebAssembly and run inside this page (see site/web-shim.js).
+const WEB = !!window.__EVTX_WEB;
+// "Support the project" destination (meta tag, so the site build can change it).
+const SUPPORT_URL = document.querySelector('meta[name="support-url"]')?.content || "";
+// One quiet thank-you after the first successful export in the browser
+// edition; never shown again in this browser. No ads, trackers or pop-ups.
+function supportNudge() {
+  if (!WEB || !SUPPORT_URL) return;
+  try { if (localStorage.getItem("evtx._thanked")) return; localStorage.setItem("evtx._thanked", "1"); } catch { return; }
+  const host = document.getElementById("toasts"); if (!host) return;
+  const t = document.createElement("div");
+  t.className = "toast support"; t.setAttribute("role", "status");
+  t.append("Glad it helped. EVTX Log Viewer is free and ad-free — if it saved you time, ");
+  const a = document.createElement("a"); a.href = SUPPORT_URL; a.target = "_blank"; a.rel = "noopener"; a.textContent = "you can support it";
+  t.append(a, ".");
+  host.appendChild(t);
+  setTimeout(() => { t.style.opacity = "0"; t.style.transition = "opacity var(--duration-normal)"; setTimeout(() => t.remove(), 260); }, 9000);
+}
 try { sessionStorage.removeItem("evtx.k"); } catch {} // pre-4.1 storage of the key
 
 const PAGE = 200, ROW_H = 28;
@@ -115,12 +133,30 @@ async function api(path, opts = {}) {
   if (!r.ok) throw new Error((data && data.error) || data || r.statusText);
   return data;
 }
+// The EXE streams downloads straight to disk; the browser edition builds the
+// file in memory and saves it through a blob: link.
+async function download(url) {
+  const a = document.createElement("a");
+  let blobUrl = "";
+  if (WEB) {
+    const r = await fetch(url, { headers: { "X-Session-Key": TOKEN } });
+    if (!r.ok) { let m = r.statusText; try { m = (await r.json()).error || m; } catch {} throw new Error(m); }
+    const m = /filename="?([^";]+)"?/i.exec(r.headers.get("content-disposition") || "");
+    blobUrl = URL.createObjectURL(await r.blob());
+    a.href = blobUrl; a.download = m ? m[1] : "export";
+  } else { a.href = url; a.download = ""; }
+  document.body.appendChild(a); a.click(); a.remove();
+  if (blobUrl) setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+}
 let goneShown = false;
 function serverGone() {
   if (goneShown) return; goneShown = true;
   closeModal(); hidePopover();
   const d = document.createElement("div"); d.className = "fatal";
-  d.innerHTML = stateHTML({ icon: "stopped", title: "EVTX Log Viewer has stopped",
+  d.innerHTML = WEB
+    ? stateHTML({ icon: "stopped", title: "EVTX Log Viewer has stopped",
+        text: "The viewer stopped unexpectedly, possibly because the browser ran out of memory. Reload this page to start again, then add your logs again." })
+    : stateHTML({ icon: "stopped", title: "EVTX Log Viewer has stopped",
     text: "It was shut down, or this tab was closed long enough for it to exit. Reloading this page cannot bring it back: double-click <b>EVTX_Log_Viewer.exe</b> to start a new session — it opens in a new tab — and close this one.", textHTML: true,
     actions: [{ label: "Close this tab", act: "close-window", kind: "primary" }] });
   document.body.appendChild(d);
@@ -653,7 +689,7 @@ function renderCounts() {
     ${st.auditFail ? `<span class="pill text-audit-failure">${nf(st.auditFail)} audit failures</span>` : ""}
     ${t.type === "merged" ? `<span class="pill">${tabLogs(t).length} sources · ordered by timestamp</span>` : ""}
     ${pend ? `<span class="pill text-warning">${pend} still parsing</span>` : ""}`;
-  $("sbRight").textContent = r.ms !== undefined ? `query ${r.ms.toFixed(1)} ms · 127.0.0.1:${S.info?.port || ""}` : "";
+  $("sbRight").textContent = r.ms !== undefined ? `query ${r.ms.toFixed(1)} ms · ${WEB ? "in browser" : "127.0.0.1:" + (S.info?.port || "")}` : "";
 }
 
 /* ------------------------------------------------------------------ grid */
@@ -1130,11 +1166,11 @@ $("btnExport").onclick = () => {
   p.querySelectorAll("[data-fmt]").forEach(b => b.onclick = async () => {
     hidePopover();
     let qid; try { qid = await freshQid(t); } catch (e) { toast("Export failed: " + e.message, "err"); return; }
-    const a = document.createElement("a");
     // q lets the server recompute the result if it was evicted meanwhile, so a download is never an error page
-    a.href = `/api/export?qid=${qid}&format=${b.dataset.fmt}&name=${encodeURIComponent(exportName())}&q=${encodeURIComponent(JSON.stringify(buildQuery(t)))}`;
-    a.download = ""; document.body.appendChild(a); a.click(); a.remove();
+    try { await download(`/api/export?qid=${qid}&format=${b.dataset.fmt}&name=${encodeURIComponent(exportName())}&q=${encodeURIComponent(JSON.stringify(buildQuery(t)))}`); }
+    catch (e) { toast("Export failed: " + e.message, "err"); return; }
     toast(`Exporting ${nf(n)} events as ${b.dataset.fmt.toUpperCase()} — check your browser downloads`, "ok");
+    setTimeout(supportNudge, 2500);
   });
   $("copyXml").onclick = async () => {
     hidePopover();
@@ -1469,7 +1505,8 @@ function openByPath() {
 function openHelp() {
   const i = S.info || {};
   modal(`<div class="help"><h2>EVTX Log Viewer ${esc(i.version || "")}</h2>
-    <p>Portable Windows event log analyser. Parsing runs inside the EXE on <code>127.0.0.1:${i.port}</code>; nothing leaves this computer. The EXE has no window: stop it with the power button, or close this tab and it exits on its own about a minute later.</p>
+    ${WEB ? `<p>Windows event log analyser running entirely in this browser tab. Files you add are read on this device and never uploaded; reloading or closing the tab clears them.</p>`
+    : `<p>Portable Windows event log analyser. Parsing runs inside the EXE on <code>127.0.0.1:${i.port}</code>; nothing leaves this computer. The EXE has no window: stop it with the power button, or close this tab and it exits on its own about a minute later.</p>`}
     <h4>Search syntax</h4>
     <div class="help-grid">
       <code>logon failure</code><span>all words must appear (any field, case-insensitive)</span>
@@ -1496,7 +1533,7 @@ function openHelp() {
       <span>Privileges</span><span>${i.admin ? "Administrator" : "Standard user"}</span><span>Host</span><span>${esc(i.host || "")} · ${esc(i.os || "")} · ${i.cpus || "?"} CPUs</span></div>
     </div>
     <p class="help-legal">© 2026 Khan Waseem · Apache-2.0 · <a href="https://github.com/kmwaseem15/EVTX-Log-Viewer" target="_blank" rel="noopener noreferrer">github.com/kmwaseem15/EVTX-Log-Viewer</a></p>
-    <nav class="help-links" aria-label="More help and policies"><a href="help.html" target="_blank" rel="noopener">Help Center</a><a href="privacy.html" target="_blank" rel="noopener">Privacy</a><a href="terms.html" target="_blank" rel="noopener">Terms</a><a href="acceptable-use.html" target="_blank" rel="noopener">Acceptable use</a><a href="security.html" target="_blank" rel="noopener">Security</a><a href="notices.html" target="_blank" rel="noopener">Notices</a></nav>
+    <nav class="help-links" aria-label="More help and policies"><a href="help.html" target="_blank" rel="noopener">Help Center</a><a href="privacy.html" target="_blank" rel="noopener">Privacy</a><a href="terms.html" target="_blank" rel="noopener">Terms</a><a href="acceptable-use.html" target="_blank" rel="noopener">Acceptable use</a><a href="security.html" target="_blank" rel="noopener">Security</a><a href="notices.html" target="_blank" rel="noopener">Notices</a>${SUPPORT_URL ? `<a href="${esc(SUPPORT_URL)}" target="_blank" rel="noopener">Support the project</a>` : ""}</nav>
     <div class="foot"><a class="btn ghost" href="/guide.html" target="_blank" rel="noopener">Technical white paper</a><a class="btn primary" href="help.html" target="_blank" rel="noopener">Open Help Center</a><button class="btn ghost" data-close>Close</button></div>`, true);
 }
 
@@ -1510,7 +1547,7 @@ async function resetSession() {
   $("gridRows").innerHTML = ""; $("side").innerHTML = ""; $("counts").innerHTML = "";
   writeFilterInputs(emptyFilters());
   renderTabs();
-  setStatus(`Session reset · local server 127.0.0.1:${S.info?.port || ""}`);
+  setStatus(WEB ? "Session reset" : `Session reset · local server 127.0.0.1:${S.info?.port || ""}`);
   toast("Session reset — add logs to start again", "ok");
 }
 
@@ -1552,6 +1589,7 @@ $("btnReset").onclick = resetSession;
 $("emptyPC").onclick = openPC;
 // Header "+" (shown once logs are open): the same three ways to add logs as the start page
 $("btnAdd").onclick = () => {
+  if (WEB) { pickFiles(); return; } // files are the only source in the browser
   const api = !!S.info?.apiAvailable;
   const p = showPopover($("btnAdd"), `
     <button class="mi" role="menuitem" data-add="files"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Add files…<small>Ctrl+O</small></button>
@@ -1626,6 +1664,11 @@ function startPresence() {
     const r = await fetch("/api/session");
     if (r.ok) TOKEN = (await r.json()).token || "";
   } catch {}
+  if (WEB && !TOKEN) {
+    document.body.innerHTML = `<div class="fatal">${stateHTML({ icon: "error", error: true, title: "The viewer could not start",
+      text: "This browser could not run the viewer. Use a current version of Chrome, Edge, Firefox or Safari, or use the desktop edition." })}</div>`;
+    return;
+  }
   if (!TOKEN) {
     document.body.innerHTML = `<div class="fatal">${stateHTML({ icon: "error", error: true, title: "This page needs a session key",
       text: "Open the viewer by double-clicking <b>EVTX_Log_Viewer.exe</b>; it opens your browser with a private, one-time address.", textHTML: true })}</div>`;
@@ -1638,13 +1681,19 @@ function startPresence() {
   pref.onChange = pushPrefs;
   addEventListener("storage", e => { if (!e.key || e.key.startsWith("evtx.")) pushPrefs(); }); // changes made in the white paper tab
   if (!window.__EVTX_PREFS_LOADED) pushPrefs(); // first run, or prefs.js unavailable: write what we have
-  startPresence();
+  if (!WEB) startPresence();
   $("ver").textContent = "v" + S.info.version;
-  $("envNote").innerHTML = S.info.apiAvailable
+  document.querySelectorAll("a.support-link").forEach(a => { if (SUPPORT_URL) a.href = SUPPORT_URL; else a.remove(); });
+  if (WEB) {
+    for (const id of ["emptyPC", "emptyPath", "btnQuit"]) $(id).classList.add("hidden");
+    document.querySelector(".empty-more")?.classList.add("hidden");
+    $("envNote").innerHTML = `<span class="sdot ok" aria-hidden="true"></span>Runs in your browser · files stay on this device and are never uploaded · <a href="https://github.com/kmwaseem15/EVTX-Log-Viewer#desktop-edition" target="_blank" rel="noopener">Desktop edition</a> for live logs and rendered messages`;
+    setStatus("Ready · running in your browser — nothing is uploaded");
+  } else $("envNote").innerHTML = S.info.apiAvailable
     ? `<span class="sdot ok" aria-hidden="true"></span>Windows Event Log API ready on <b>${esc(S.info.host)}</b>`
     : `<span class="sdot warn" aria-hidden="true"></span>Built-in parser on ${esc(S.info.os)} · rendered messages need the Windows Event Log API`;
   if (!S.info.apiAvailable) for (const id of ["emptyPC"]) { $(id).disabled = true; $(id).title = "Requires Windows"; }
-  setStatus(`Ready · local server 127.0.0.1:${S.info.port}`);
+  if (!WEB) setStatus(`Ready · local server 127.0.0.1:${S.info.port}`);
   await refreshLogsOnce();
   if (S.tabs.length) activate(S.tabs[0].key, { force: true });
   startPolling();

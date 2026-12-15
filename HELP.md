@@ -1,6 +1,8 @@
 # Help Center
 
-**EVTX Log Viewer**: a portable viewer for Windows event logs. Open `.evtx` files, search and filter them, merge several logs into one timeline, and export what matters. Everything runs on your own computer.
+**EVTX Log Viewer**: a viewer for Windows event logs. Open `.evtx` files, search and filter them, merge several logs into one timeline, and export what matters. Everything runs on your own computer.
+
+> **Two editions.** The **web edition** runs in your browser with nothing to install: steps 2–4 below apply, and your files never leave your device. The **desktop edition** (`EVTX_Log_Viewer.exe`) adds reading this PC's live logs, formatted message text and opening very large files in place. The web edition can't read live logs or show message text, because only Windows can supply them.
 
 ## 1. Quick start
 

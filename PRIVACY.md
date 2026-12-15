@@ -1,8 +1,8 @@
 # Privacy Policy
 
-**EVTX Log Viewer** · Effective 11 December 2026 · Applies to version 4.4.0 and later
+**EVTX Log Viewer** · Effective 16 December 2026 · Applies to version 4.4.0 and later, desktop and web editions
 
-> **In short:** EVTX Log Viewer runs entirely on your own computer. It has no accounts, no telemetry, no analytics, no advertising and no update checks, and it makes **no network connections to the internet**. The author never receives your event logs or any information about you or your use of the app.
+> **In short:** EVTX Log Viewer runs entirely on your own computer. It has no accounts, no telemetry, no analytics, no advertising and no update checks, and it makes **no network connections to the internet**. The author never receives your event logs or any information about you or your use of the app. The web edition works the same way inside your browser; see [section 2a](#2a-the-web-edition).
 
 ## 1. Who we are
 
@@ -26,9 +26,18 @@ Everything below stays on the computer where the app runs. Nothing is sent to th
 
 The preferences file **never contains event log content**. It holds display settings and the filter text of presets you save yourself.
 
+## 2a. The web edition
+
+The web edition is the same app running inside your browser tab (WebAssembly). The website is static files with no server-side code.
+
+- **Your logs stay on your device.** Files you add are read into the tab's memory and processed there. They are never uploaded, and they disappear when you close or reload the tab.
+- **Preferences** (theme, time zone, columns, saved filter presets) are kept in your browser's local storage for the site, and a single flag records that the one-time "support the project" note was shown. You can clear these through your browser's site data settings.
+- **Hosting.** The site is served by Cloudflare Pages. Like any web host, Cloudflare processes technical request data (such as your IP address, browser type and the time of the request) to deliver the pages and protect against abuse, under the [Cloudflare Privacy Policy](https://www.cloudflare.com/privacypolicy/). This happens only when the page's files are loaded, never for your logs. The author doesn't use analytics, cookies or tracking on the site.
+- **Support links** go to an external page (such as GitHub Sponsors) only if you click them; that site's own privacy policy then applies.
+
 ## 3. What the app never does
 
-- It makes **no outbound network connections**. It listens only on `127.0.0.1` (your own computer) on a random port, and refuses requests that come from other addresses or carry other host names.
+- It makes **no outbound network connections** (the web edition loads only its own page files from the website). The desktop edition listens only on `127.0.0.1` (your own computer) on a random port, and refuses requests that come from other addresses or carry other host names.
 - It does **not** send telemetry, crash reports, usage statistics or analytics, and it never checks for updates.
 - It does **not** use advertising, tracking cookies, fingerprinting or third-party services, and it loads no fonts, scripts or images from the internet.
 - It does **not** modify, delete or write to your original event log files. It only reads them.
