@@ -183,6 +183,9 @@ Yes, under the open-source licence, provided you are authorised to access the lo
 **Can it open logs from another computer?**
 Yes. Copy the `.evtx` files and open them. Messages are rendered with the providers installed on *this* PC; where a provider is missing, the EventData is shown instead.
 
+**Is it really free? How can I support it?**
+Yes. Every feature is free for everyone, with no ads or tracking. If it helps you, you can support the project by UPI, card or PayPal from the **Support** page (the heart button in the header). Support is a voluntary gift; see the [Donation & Refund Policy](DONATIONS.md).
+
 **How do I know my download is genuine?**
 Compare its SHA-256 with `SHA256SUMS.txt` on the official Releases page, or build it yourself from source; the build is reproducible.
 
