@@ -75,6 +75,14 @@ The same Help and policy pages are built into the app and work offline.
 
 Contributions are welcome: bug reports, ideas and pull requests. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). **Never attach real event logs or personal data to issues.** Report security problems privately (see [SECURITY.md](SECURITY.md)).
 
+## Support the project
+
+EVTX Log Viewer is free and open source, and it stays that way. If it saves you time, you can support its development:
+
+- [Sponsor on GitHub](https://github.com/sponsors/kmwaseem15)
+- Star the repository and share it with your team
+- Report bugs and suggest features in [Issues](https://github.com/kmwaseem15/EVTX-Log-Viewer/issues) or [Discussions](https://github.com/kmwaseem15/EVTX-Log-Viewer/discussions)
+
 ## License and attribution
 
 Copyright 2026 [Khan Waseem](https://github.com/kmwaseem15). Licensed under the [Apache License 2.0](LICENSE). Copies and derivative works must keep the copyright notices and the [NOTICE](NOTICE) file. The name *EVTX Log Viewer* and its icon identify this original project; see [TRADEMARKS.md](TRADEMARKS.md). Third-party components are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
