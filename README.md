@@ -43,7 +43,7 @@ Event Viewer is slow with big logs, and it can't put System, Application and Sec
 2. **Verify it** (PowerShell): `Get-FileHash .\EVTX_Log_Viewer.exe -Algorithm SHA256`. The hash must match `SHA256SUMS.txt`. Each release also carries a signed build-provenance attestation, which you can check with `gh attestation verify EVTX_Log_Viewer.exe -R kmwaseem15/EVTX-Log-Viewer`.
 3. Double-click it. Your browser opens the viewer. Close the tab when you're done, and the app stops by itself.
 
-> Windows may show *"Windows protected your PC"* because the EXE is not code-signed yet. Verify the hash, then choose *More info → Run anyway*, or build it yourself (below).
+> **Windows SmartScreen.** Code signing through the [SignPath Foundation](https://signpath.org) is being set up (see the [code signing policy](CODE_SIGNING_POLICY.md)). Until a release is signed, Windows may show *"Windows protected your PC"*. Verify the hash, then choose *More info → Run anyway*, or build it yourself (below). A signed EXE shows **SignPath Foundation** under *Properties → Digital Signatures*.
 
 **Requirements:** Windows 10 (1803+), Windows 11 or Windows Server 2016+, 64-bit, and a current Edge, Chrome or Firefox. Administrator rights are only needed to read this PC's live Security log.
 
@@ -68,12 +68,17 @@ The code uses the Go standard library only: no third-party Go modules and no Jav
 | [Architecture](docs/ARCHITECTURE.md) | How it works inside: components, parsers, query engine, security model, build |
 | [Privacy Policy](PRIVACY.md) · [Terms of Use](TERMS.md) · [Acceptable Use](ACCEPTABLE_USE.md) | What the app does with data (nothing leaves your PC) and the rules for using it |
 | [Security Policy](SECURITY.md) | Reporting vulnerabilities privately and verifying downloads |
+| [Code Signing Policy](CODE_SIGNING_POLICY.md) | Who signs official builds, and how to check a signature |
 
 The same Help and policy pages are built into the app and work offline.
 
 ## Contributing
 
 Contributions are welcome: bug reports, ideas and pull requests. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). **Never attach real event logs or personal data to issues.** Report security problems privately (see [SECURITY.md](SECURITY.md)).
+
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org). Committer, reviewer and approver: [Khan Waseem](https://github.com/kmwaseem15). This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. Details: [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md).
 
 ## Support the project
 
