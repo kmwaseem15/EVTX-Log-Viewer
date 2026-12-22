@@ -30,7 +30,7 @@ jobs:
           SUPPORT_URL: ${{ vars.SUPPORT_URL }}
         run: python3 site/build_site.py --out dist/site
       - name: keep the site as an artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: evtx-log-viewer-site
           path: dist/site
