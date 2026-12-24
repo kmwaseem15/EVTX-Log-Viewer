@@ -120,3 +120,15 @@ func TestEvtxInDir(t *testing.T) {
 		t.Errorf("got %v, want the two .evtx files", got)
 	}
 }
+
+// Relative images load from raw.githubusercontent.com, which some networks
+// block, so the README links to copies pinned to a commit.
+func TestReadmeImagesAreReachable(t *testing.T) {
+	img := regexp.MustCompile(`<img[^>]*src="([^"]+)"`)
+	ok := regexp.MustCompile(`^https://(cdn\.jsdelivr\.net/gh/kmwaseem15/EVTX-Log-Viewer@[0-9a-f]{40}/|img\.shields\.io/|github\.com/kmwaseem15/EVTX-Log-Viewer/actions/)`)
+	for _, m := range img.FindAllStringSubmatch(mustRead(t, "README.md"), -1) {
+		if !ok.MatchString(m[1]) {
+			t.Errorf("README image %s: use a jsDelivr link pinned to a commit (docs/PUBLISHING.md)", m[1])
+		}
+	}
+}
