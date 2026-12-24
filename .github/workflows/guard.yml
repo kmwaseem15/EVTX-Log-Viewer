@@ -1,0 +1,40 @@
+# Copyright 2026 Khan Waseem · SPDX-License-Identifier: Apache-2.0
+name: Payment and policy guard
+# Stops a pull request from someone else that touches the payment details, the
+# contact address, the legal pages, the licence or the release process.
+# Uses pull_request_target so that this file is always taken from main: a pull
+# request cannot switch it off. It only lists changed files through the API and
+# NEVER checks out or runs code from the pull request.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: check protected files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          PR: ${{ github.event.pull_request.number }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          if [ "$AUTHOR" = "$OWNER" ]; then echo "Maintainer's own pull request."; exit 0; fi
+          gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)' > files.txt
+          protected='^(web/support\.|web/vendor/|web/(terms|privacy|donations|acceptable-use)\.html$|docs/(support\.body\.html|build_support\.py|images/support-upi\.png)$|site/|repo_test\.go$|Build\.bat$|(TERMS|PRIVACY|DONATIONS|ACCEPTABLE_USE|TRADEMARKS|SECURITY|CODE_SIGNING_POLICY)\.md$|LICENSE$|NOTICE$|\.github/|resource_windows_amd64\.syso$)'
+          if [ "$AUTHOR" = "dependabot[bot]" ]; then
+            hits=$(grep -vE '^\.github/workflows/' files.txt || true)     # Dependabot may only update workflows
+          else
+            hits=$(grep -E "$protected" files.txt || true)
+          fi
+          gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[].patch // ""' | grep '^+' > added.txt || true
+          pay=$(grep -niE 'upi://|paypal\.(me|com)|razorpay|ko-fi|buymeacoffee|patreon|[a-z0-9._-]+@(ok(axis|icici|sbi|hdfcbank)|ybl|ibl|axl|paytm|upi|superyes)\b' added.txt || true)
+          if [ -n "$hits$pay" ]; then
+            echo "::error::This pull request changes protected files or payment links. Only the maintainer may change these."
+            echo "$hits"; echo "$pay"; exit 1
+          fi
+          echo "No protected files or payment links changed."

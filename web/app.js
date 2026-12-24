@@ -1344,7 +1344,8 @@ function renderDrawer() {
         <button class="icon-btn sm" data-act="next" aria-label="Next event" title="Next event (↓ / j)"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></button>
         <button class="icon-btn sm" data-act="close" aria-label="Close details" title="Close details (Esc)"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
       </div></div>
-      <div class="dh-sub">${src}<span>${esc(ev.provider)}</span><span class="sep">·</span><span class="mono">${esc(fmtTime(ev.ms, ev.time, true))}</span><span class="sep">·</span><span>#${S.sel + 1} of ${nf(S.matched)}</span></div>
+      <div class="dh-sub">${src}<span>${esc(ev.provider)}</span></div>
+      <div class="dh-sub"><span class="mono">${esc(fmtTime(ev.ms, ev.time, true))}</span><span class="sep">·</span><span>#${S.sel + 1} of ${nf(S.matched)}</span></div>
     </div>
     <div class="dtabs" role="tablist" aria-label="Event details">${[["general", "General"], ["details", "Details · " + ev.data.length], ["xml", "XML"]].map(([k, l]) => `<button class="dtab${k === tab ? " on" : ""}" role="tab" id="dtab-${k}" aria-selected="${k === tab}" aria-controls="dpanel" tabindex="${k === tab ? 0 : -1}" data-dtab="${k}">${l}</button>`).join("")}</div>
     <div class="dbody" id="dpanel" role="tabpanel" aria-labelledby="dtab-${tab}" tabindex="0">${body}</div>`;

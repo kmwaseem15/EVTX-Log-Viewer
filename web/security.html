@@ -12,13 +12,13 @@
 </head>
 <body>
 <header class="dochead">
-  <a class="brand" href="help.html"><img src="favicon.svg" alt="" width="22" height="22"><span>EVTX Log Viewer</span><span class="ver">v4.4.1</span></a>
+  <a class="brand" href="help.html"><img src="favicon.svg" alt="" width="22" height="22"><span>EVTX Log Viewer</span><span class="ver">v4.5.0</span></a>
   <nav aria-label="Documents"><a href="help.html">Help</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="acceptable-use.html">Acceptable use</a><a href="security.html" aria-current="page">Security</a><a href="notices.html">Notices</a><a href="donations.html">Donations</a><a href="support.html">Support</a></nav>
 </header>
 <div class="docwrap">
   
   <main class="doc"><h1 id="security-policy">Security Policy</h1>
-<p><strong>EVTX Log Viewer</strong> · Effective 11 December 2026</p>
+<p><strong>EVTX Log Viewer</strong> · Effective 24 December 2026</p>
 <h2 id="supported-versions">Supported versions</h2>
 <p>Security fixes are made in the <strong>latest release</strong> only. Please update before reporting.</p>
 <h2 id="reporting-a-vulnerability">Reporting a vulnerability</h2>
@@ -45,6 +45,8 @@
 <li><strong>Data hygiene:</strong> temporary copies live in a private per-session folder and are deleted on close. Folders left by crashed runs are cleaned up at the next start.</li>
 <li><strong>Read-only:</strong> original log files are never modified.</li>
 </ul>
+<h2 id="payment-details">Payment details</h2>
+<p>The project's official payment details appear only in the repository's README and on the app's <strong>Support</strong> page. The page checks them against a pinned fingerprint and hides them if they were changed. The project never sends UPI collect requests, and never asks for a PIN, OTP, card number or remote access. If you find a copy with different details, report it as described above.</p>
 <h2 id="verifying-a-download">Verifying a download</h2>
 <p>Official builds are published only on the repository's <strong>Releases</strong> page. Each release includes <code>SHA256SUMS.txt</code>. The build is reproducible, so building the published source with <code>Build.bat</code> gives the same SHA-256 as an unsigned official EXE. Releases signed through the SignPath Foundation also include <code>REPRODUCIBLE_BUILD.txt</code> with the SHA-256 of that unsigned build, and show <strong>SignPath Foundation</strong> under <em>Properties → Digital Signatures</em>. See the <a href="https://github.com/kmwaseem15/EVTX-Log-Viewer/blob/main/CODE_SIGNING_POLICY.md" target="_blank" rel="noopener noreferrer">Code Signing Policy</a>.</p>
 <p>Check a download in PowerShell:</p>

@@ -1,6 +1,6 @@
 {
-  "_comment": "Payment links for the Support page. Leave a link empty to hide that option. See docs/SUPPORT_SETUP.md.",
-  "upi": { "id": "khan.1296@superyes", "payee": "Khan Waseem", "note": "Support EVTX Log Viewer" },
+  "_comment": "Payment options for the Support page. An empty link hides that option. After any change run: python3 docs/build_support.py (see docs/SUPPORT_SETUP.md).",
+  "upi": { "user": "khan.1296", "handle": "superyes", "payee": "Khan Waseem", "note": "Support EVTX Log Viewer" },
   "razorpay": "",
   "paypal": "",
   "amountsINR": [99, 249, 499, 999],

@@ -14,9 +14,9 @@ import (
 	"sync/atomic"
 )
 
-func apiAvailable() bool { return false }
-func apiName() string    { return "Windows Event Log API (wevtapi)" }
-func isAdmin() bool      { return false }
+func apiAvailable() bool     { return false }
+func apiName() string        { return "Windows Event Log API (wevtapi)" }
+func isAdmin() bool          { return false }
 func setConsoleTitle(string) {}
 func listChannels() []string { return nil }
 

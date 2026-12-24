@@ -1,3 +1,4 @@
+# Copyright 2026 Khan Waseem · SPDX-License-Identifier: Apache-2.0
 name: CI
 on:
   push:
@@ -8,14 +9,18 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    outputs:
+      exe_hash: ${{ steps.exe.outputs.hash }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          go-version: "1.24.7"
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.27.5"
       - name: gofmt
         run: |
-          out=$(gofmt -l . | grep -v '^wevt_other.go$' || true)
+          out=$(gofmt -l .)
           if [ -n "$out" ]; then echo "Not gofmt-ed:"; echo "$out"; exit 1; fi
       - name: vet (linux, windows and web)
         run: |
@@ -24,10 +29,41 @@ jobs:
           GOOS=js GOARCH=wasm go vet .
       - name: test (race detector)
         run: go test -race -count=1 ./...
+      - name: generated files are up to date
+        run: |
+          pip install --quiet markdown==3.11
+          python3 build/make_syso.py
+          python3 docs/build_pages.py
+          git diff --exit-code || { echo "Run: python3 build/make_syso.py && python3 docs/build_pages.py"; exit 1; }
       - name: build Windows EXE (reproducible)
+        id: exe
         env: { GOOS: windows, GOARCH: amd64, CGO_ENABLED: "0" }
         run: |
           go build -trimpath -buildvcs=false -ldflags "-s -w -H windowsgui" -o EVTX_Log_Viewer.exe .
           sha256sum EVTX_Log_Viewer.exe
+          echo "hash=$(sha256sum EVTX_Log_Viewer.exe | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - name: build the web edition
         run: python3 site/build_site.py --out dist/site
+
+  # What a user does: run Build.bat on a clean Windows PC, then start the EXE.
+  windows:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build.bat (downloads its own Go)
+        shell: cmd
+        run: |
+          set "PATH=C:\Windows\System32;C:\Windows;C:\Windows\System32\WindowsPowerShell\v1.0"
+          call Build.bat /test /nopause
+      - name: same bytes as the Linux build
+        shell: pwsh
+        run: |
+          $h = (Get-FileHash EVTX_Log_Viewer.exe).Hash.ToLower()
+          "Windows $h"; "Linux   ${{ needs.test.outputs.exe_hash }}"
+          if ($h -ne "${{ needs.test.outputs.exe_hash }}") { throw "The Build.bat EXE differs from the Linux build" }
+      - name: the EXE starts and reads a real log
+        shell: pwsh
+        run: ./build/smoke_test.ps1

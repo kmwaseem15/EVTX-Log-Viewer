@@ -8,7 +8,7 @@
 
 EVTX Log Viewer ("the app") is open-source (Apache-2.0) software created and maintained by **Khan Waseem**, an individual based in Mumbai, Maharashtra, India ("the author", "we", "us"). The official project is at [github.com/kmwaseem15/EVTX-Log-Viewer](https://github.com/kmwaseem15/EVTX-Log-Viewer).
 
-For the limited personal data described in sections 6 and 7, the author is the **controller** (GDPR) and **Data Fiduciary** (India's Digital Personal Data Protection Act, 2023). Contact and grievances: **khanwaseem0215@gmail.com** (see section 18).
+For the limited personal data described in sections 6 and 7, the author is the **controller** (GDPR) and **Data Fiduciary** (India's Digital Personal Data Protection Act, 2023). Contact and grievances: **khanwaseem0215 [at] gmail [dot] com** (see section 18).
 
 ## 2. Desktop edition: data the app handles, and where it stays
 
@@ -120,7 +120,7 @@ You can ask us to:
 - **withdraw consent** where processing is based on consent;
 - **nominate** another person to exercise your rights if you die or become incapable (DPDP Act, section 14).
 
-Email **khanwaseem0215@gmail.com** with your request. We may ask for proof of identity, such as the transaction reference, before acting. We reply within **30 days**.
+Email **khanwaseem0215 [at] gmail [dot] com** with your request. We may ask for proof of identity, such as the transaction reference, before acting. We reply within **30 days**.
 
 **Complaints:**
 - **India:** you can take a grievance that we have not resolved to the **Data Protection Board of India**.
@@ -181,6 +181,6 @@ The policy is versioned with the app. Changes are listed in the release notes, a
 
 ## 18. Contact and grievance officer
 
-**Khan Waseem**, Mumbai, Maharashtra, India · **khanwaseem0215@gmail.com**
+**Khan Waseem**, Mumbai, Maharashtra, India · **khanwaseem0215 [at] gmail [dot] com**
 
 This is the contact for privacy questions, requests to exercise your rights, and grievances under the DPDP Act and the Information Technology Act. We acknowledge messages within 7 days and resolve them within 30 days. For security problems, use the private channel in the [Security Policy](SECURITY.md).

@@ -1,7 +1,9 @@
 <!-- Copyright 2026 Khan Waseem · SPDX-License-Identifier: Apache-2.0 -->
 # Code signing setup (maintainer guide)
 
-This guide turns on free Authenticode signing for `EVTX_Log_Viewer.exe` through the **SignPath Foundation** open-source programme. Signed builds stop Windows SmartScreen from flagging the download once the certificate has built up reputation. The release workflow (`.github/workflows/release.yml`) is already wired up: signing switches on by itself as soon as step 5 below is done. Until then, releases are published unsigned exactly as before.
+This guide turns on free Authenticode signing for `EVTX_Log_Viewer.exe` through the **SignPath Foundation** open-source programme. Signed builds stop Windows SmartScreen from flagging the download once the certificate has built up reputation. The release workflow (`.github/workflows/release.yml`) is already wired up: signing switches on by itself as soon as the secret and variable in step 4 exist. Until then, releases are published unsigned exactly as before.
+
+> **Status:** the first application (December 2026) was declined because the project did not have enough public visibility yet (stars, contributors, community use). SignPath invited a new application once it does. When it is approved, add this line back to the top of CODE_SIGNING_POLICY.md and to the README, as SignPath requires: *Free code signing provided by SignPath.io, certificate by SignPath Foundation.*
 
 ## 1. Prerequisites
 
@@ -61,7 +63,7 @@ Never commit the token to the repository.
 
 ## 5. Release with signing
 
-1. Bump the version (`version.go` `appVersion` and `build/versioninfo.json`), merge to `main`, and publish a release with a new tag.
+1. Bump the version (`python3 build/set_version.py X.Y.Z`), merge to `main`, and publish a release with a new tag.
 2. The Release workflow builds the EXE and sends it to SignPath, then waits up to 4 hours.
 3. Approve the signing request in app.signpath.io (you get an email).
 4. The workflow publishes the signed `EVTX_Log_Viewer.exe`, `SHA256SUMS.txt` and `REPRODUCIBLE_BUILD.txt`.

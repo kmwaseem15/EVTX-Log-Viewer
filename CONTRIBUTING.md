@@ -23,6 +23,8 @@ Thank you for helping! This guide explains how to contribute safely and efficien
 5. **Sign off every commit** (Developer Certificate of Origin, below): `git commit -s`.
 6. **Open a pull request** against `main` and fill in the template. The maintainer reviews every PR. CI must pass before merging.
 
+**Files only the maintainer changes:** payment details, legal pages, the licence, `Build.bat`, the website build and everything in `.github/`. A check fails if a pull request from someone else touches them. If you see a problem there, please open an issue instead.
+
 ## Developer Certificate of Origin (DCO)
 
 By adding `Signed-off-by: Your Name <you@example.com>` to a commit (`git commit -s`), you certify the [Developer Certificate of Origin 1.1](https://developercertificate.org/):
@@ -49,4 +51,4 @@ Contributions are accepted under the Apache License 2.0, the same as the rest of
 
 ## Releases
 
-Only the maintainer creates releases: publish a release for a new `vX.Y.Z` tag on GitHub (or push the tag). The release workflow then builds the EXE on GitHub Actions and publishes it with `SHA256SUMS.txt` and a signed build-provenance attestation.
+Only the maintainer creates releases; see [docs/PUBLISHING.md](docs/PUBLISHING.md). The release workflow builds the EXE on GitHub Actions and publishes it with `SHA256SUMS.txt` and a signed build-provenance attestation.

@@ -304,6 +304,18 @@ func (s *Server) hUpload(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, map[string]any{"ids": ids})
 }
 
+// evtxInDir lists the .evtx files directly inside a folder.
+func evtxInDir(dir string) []string {
+	var paths []string
+	ents, _ := os.ReadDir(dir)
+	for _, e := range ents {
+		if !e.IsDir() && strings.EqualFold(filepath.Ext(e.Name()), ".evtx") {
+			paths = append(paths, filepath.Join(dir, e.Name()))
+		}
+	}
+	return paths
+}
+
 func (s *Server) hOpenPath(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		Path string `json:"path"`
@@ -323,12 +335,7 @@ func (s *Server) hOpenPath(w http.ResponseWriter, r *http.Request) {
 	}
 	var paths []string
 	if st.IsDir() {
-		ents, _ := os.ReadDir(p)
-		for _, e := range ents {
-			if !e.IsDir() && strings.EqualFold(filepath.Ext(e.Name()), ".evtx") {
-				paths = append(paths, filepath.Join(p, e.Name()))
-			}
-		}
+		paths = evtxInDir(p)
 		if len(paths) == 0 {
 			httpErr(w, 400, "no .evtx files in that folder")
 			return

@@ -6,7 +6,7 @@
 
 ## 1. About these terms
 
-1. **Who we are.** EVTX Log Viewer ("the app") is created and maintained by **Khan Waseem**, an individual based in Mumbai, India ("the author", "we", "us"). Contact: **khanwaseem0215@gmail.com**.
+1. **Who we are.** EVTX Log Viewer ("the app") is created and maintained by **Khan Waseem**, an individual based in Mumbai, India ("the author", "we", "us"). Contact: **khanwaseem0215 [at] gmail [dot] com**.
 2. **What they cover.** These terms apply when you download, build, run or distribute the app; use the web edition or the project's websites; read the documentation; or send a support payment (together, "the Services").
 3. **Agreement.** By using the Services you agree to these terms, the [Privacy Policy](PRIVACY.md), the [Acceptable Use Policy](ACCEPTABLE_USE.md) and, if you send a payment, the [Donation & Refund Policy](DONATIONS.md). If you do not agree, do not use the Services.
 4. **Organisations.** If you use the Services for an employer, client or other organisation, you confirm that you are authorised to accept these terms on its behalf, and "you" includes that organisation.
@@ -105,7 +105,7 @@ These terms may be updated. The new version is published in the repository and i
 ## 17. Governing law and disputes
 
 1. **Law.** These terms and any dispute about the Services are governed by the laws of **India**, without regard to conflict-of-laws rules.
-2. **Talk first.** Before starting any proceeding, send a written notice of the dispute to **khanwaseem0215@gmail.com** with the details and the remedy you want. Both sides will try in good faith to settle it within **30 days**.
+2. **Talk first.** Before starting any proceeding, send a written notice of the dispute to **khanwaseem0215 [at] gmail [dot] com** with the details and the remedy you want. Both sides will try in good faith to settle it within **30 days**.
 3. **Arbitration.** A dispute not settled in that time will be finally resolved by arbitration under the **Arbitration and Conciliation Act, 1996**, by a sole arbitrator appointed by agreement or, failing agreement, under that Act. The **seat and venue is Mumbai**, the language is English, and hearings may be held online.
 4. **Courts.** Subject to arbitration, the courts at **Mumbai, Maharashtra** have exclusive jurisdiction, including for interim relief and enforcement.
 5. **Individual claims.** To the extent permitted by law, claims may be brought only individually, not as a class or representative action.
@@ -122,4 +122,4 @@ These terms may be updated. The new version is published in the repository and i
 
 ## 19. Contact and grievances
 
-Questions, complaints, legal notices and grievances: **Khan Waseem**, Mumbai, India · **khanwaseem0215@gmail.com**. We aim to acknowledge messages within 7 days and to respond within 30 days. For security problems, use the private channel in the [Security Policy](SECURITY.md). Never send event logs or other sensitive data by email.
+Questions, complaints, legal notices and grievances: **Khan Waseem**, Mumbai, India · **khanwaseem0215 [at] gmail [dot] com**. We aim to acknowledge messages within 7 days and to respond within 30 days. For security problems, use the private channel in the [Security Policy](SECURITY.md). Never send event logs or other sensitive data by email.

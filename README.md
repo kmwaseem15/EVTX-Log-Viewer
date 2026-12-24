@@ -58,7 +58,7 @@ A single portable EXE for Windows. It adds reading this PC's live event logs, fo
 1. Download **Source code (zip)** from the [latest release](https://github.com/kmwaseem15/EVTX-Log-Viewer/releases/latest), or `git clone` the repository.
 2. Right-click the zip → **Properties** → tick **Unblock** → **OK**. In PowerShell: `Unblock-File .\EVTX-Log-Viewer-*.zip`. This clears the "downloaded from the internet" mark so Windows doesn't block `Build.bat`.
 3. Extract the zip and double-click **`Build.bat`**. The first run downloads portable Go (about 75 MB, checksum-verified) into `.toolchain\`; later builds take seconds.
-4. Double-click the new **`EVTX_Log_Viewer.exe`**. Your browser opens the viewer. Close the tab when you're done, and the app stops by itself about a minute later.
+4. Double-click the new **`EVTX_Log_Viewer.exe`**, or drop `.evtx` files, zips or a folder onto it. Your browser opens the viewer. Close the tab when you're done, and the app stops by itself about a minute later.
 
 **Option B — prebuilt.**
 
@@ -66,16 +66,14 @@ A single portable EXE for Windows. It adds reading this PC's live event logs, fo
 2. Check the zip in PowerShell: `Get-FileHash .\EVTX_Log_Viewer-*-windows-x64.zip`. The hash must match `SHA256SUMS.txt`. You can also check the signed build-provenance attestation: `gh attestation verify EVTX_Log_Viewer-<version>-windows-x64.zip -R kmwaseem15/EVTX-Log-Viewer`.
 3. Extract it and double-click `EVTX_Log_Viewer.exe`. The EXE isn't code-signed yet, so Windows may show *"Windows protected your PC"*: choose *More info → Run anyway*.
 
-> **Code signing.** Signing through the [SignPath Foundation](https://signpath.org) is planned (see the [code signing policy](CODE_SIGNING_POLICY.md)). A signed EXE shows **SignPath Foundation** under *Properties → Digital Signatures*.
-
 **Requirements:** Windows 10 (1803+), Windows 11 or Windows Server 2016+, 64-bit, and a current Edge, Chrome or Firefox. Administrator rights are only needed to read this PC's live Security log.
 
 ## Build from source
 
 The build is **reproducible**: the same source and Go version always produce a byte-identical EXE, so your build's SHA-256 matches the official release. (`-buildvcs=false` keeps Git metadata out of the binary, so a Git clone and the source zip build identically.)
 
-- **Windows, no setup:** run `Build.bat`. It downloads portable Go 1.24.7 from Google (checksum-verified) into `.toolchain\` and builds `EVTX_Log_Viewer.exe`.
-- **Any OS with Go 1.24.7:**
+- **Windows, no setup:** run `Build.bat` (`Build.bat /?` lists the options: `/run`, `/test`, `/clean`). It downloads portable Go 1.27.5 from Google (checksum-verified) into `.toolchain\` and builds `EVTX_Log_Viewer.exe`.
+- **Any OS with Go 1.27.5:**
   ```sh
   GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -buildvcs=false -ldflags "-s -w -H windowsgui" -o EVTX_Log_Viewer.exe .
   ```
@@ -100,7 +98,9 @@ The code uses the Go standard library only: no third-party Go modules and no Jav
 | [Architecture](docs/ARCHITECTURE.md) | How it works inside: components, parsers, query engine, security model, build |
 | [Privacy Policy](PRIVACY.md) · [Terms of Use](TERMS.md) · [Acceptable Use](ACCEPTABLE_USE.md) | What the app does with data (nothing leaves your PC) and the rules for using it |
 | [Security Policy](SECURITY.md) | Reporting vulnerabilities privately and verifying downloads |
-| [Code Signing Policy](CODE_SIGNING_POLICY.md) | Who signs official builds, and how to check a signature |
+| [Changelog](CHANGELOG.md) | What changed in each release |
+| [Publishing guide](docs/PUBLISHING.md) | For the maintainer: releases, website, payment details, security |
+| [Code Signing Policy](CODE_SIGNING_POLICY.md) | Current signing status, and how builds are verified |
 | [Donation & Refund Policy](DONATIONS.md) | How voluntary support payments and refunds work |
 
 The same Help and policy pages are built into the app and work offline.
@@ -109,18 +109,26 @@ The same Help and policy pages are built into the app and work offline.
 
 Contributions are welcome: bug reports, ideas and pull requests. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). **Never attach real event logs or personal data to issues.** Report security problems privately (see [SECURITY.md](SECURITY.md)).
 
-## Code signing policy
-
-Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org). Committer, reviewer and approver: [Khan Waseem](https://github.com/kmwaseem15). This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. Details: [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md).
-
 ## Support the project
 
-EVTX Log Viewer is free and open source, with no ads, no tracking and no paid tier, and it stays that way. If it saves you time, you can support its development. Support is a voluntary gift; see the [Donation & Refund Policy](DONATIONS.md).
+EVTX Log Viewer is free and open source, with no ads, no tracking and no paid tier. If it saves you time, you can help keep it going.
 
-- **UPI (India):** `khan.1296@superyes`, or scan the QR code on the app's **Support** page (the heart button in the app's header).
-- **Card or PayPal:** links appear on the Support page once they're set up.
-- Star the repository and share it with your team
-- Report bugs and suggest features in [Issues](https://github.com/kmwaseem15/EVTX-Log-Viewer/issues) or [Discussions](https://github.com/kmwaseem15/EVTX-Log-Viewer/discussions)
+<table>
+<tr>
+<td width="210" align="center"><img src="docs/images/support-upi.png" alt="UPI QR code to support EVTX Log Viewer" width="190"></td>
+<td>
+
+**UPI (India):** scan with Google Pay, PhonePe, Paytm, BHIM or your bank's app. Before you pay, check that the app names **Khan Waseem** as the receiver.
+
+**Card or PayPal:** these appear on the app's **Support** page (the heart button) once they're set up.
+
+**Free ways to help:** star the repository, share it with your team, and report bugs or ideas in [Issues](https://github.com/kmwaseem15/EVTX-Log-Viewer/issues) and [Discussions](https://github.com/kmwaseem15/EVTX-Log-Viewer/discussions).
+
+</td>
+</tr>
+</table>
+
+> **Official payment details appear only here and on the app's Support page.** The project never sends UPI collect requests and never asks for a PIN, OTP or card number. Support is a voluntary gift; see the [Donation & Refund Policy](DONATIONS.md).
 
 ## License and attribution
 

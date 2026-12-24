@@ -6,4 +6,4 @@ package main
 const appName = "EVTX Log Viewer"
 
 // appVersion is shown in the app and must match build/versioninfo.json.
-var appVersion = "4.4.1"
+var appVersion = "4.5.0"

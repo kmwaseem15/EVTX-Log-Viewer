@@ -24,7 +24,7 @@ EVTX Log Viewer is built for system administrators, support engineers and securi
 
 ## Reporting misuse
 
-If you see the project's name or code being misused, for example a fake "official" download, a build containing malware, or the original attribution removed, please report it through the repository at [github.com/kmwaseem15/EVTX-Log-Viewer](https://github.com/kmwaseem15/EVTX-Log-Viewer) or by email to **khanwaseem0215@gmail.com**. Official payment details are only those shown on the app's own *Support* page. Report security problems privately as described in the [Security Policy](SECURITY.md).
+If you see the project's name or code being misused, for example a fake "official" download, a build containing malware, or the original attribution removed, please report it through the repository at [github.com/kmwaseem15/EVTX-Log-Viewer](https://github.com/kmwaseem15/EVTX-Log-Viewer) or by email to **khanwaseem0215 [at] gmail [dot] com**. Official payment details are only those shown on the app's own *Support* page. Report security problems privately as described in the [Security Policy](SECURITY.md).
 
 ## Consequences
 

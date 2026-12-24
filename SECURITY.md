@@ -1,6 +1,6 @@
 # Security Policy
 
-**EVTX Log Viewer** · Effective 11 December 2026
+**EVTX Log Viewer** · Effective 24 December 2026
 
 ## Supported versions
 
@@ -31,6 +31,10 @@ You can expect an acknowledgement within **7 days**, and a fix or an agreed plan
   - zip paths cannot escape the session folder.
 - **Data hygiene:** temporary copies live in a private per-session folder and are deleted on close. Folders left by crashed runs are cleaned up at the next start.
 - **Read-only:** original log files are never modified.
+
+## Payment details
+
+The project's official payment details appear only in the repository's README and on the app's **Support** page. The page checks them against a pinned fingerprint and hides them if they were changed. The project never sends UPI collect requests, and never asks for a PIN, OTP, card number or remote access. If you find a copy with different details, report it as described above.
 
 ## Verifying a download
 
