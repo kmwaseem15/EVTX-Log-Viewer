@@ -31,8 +31,8 @@ try {
   if (-not $info.apiAvailable) { throw 'Windows Event Log API not available' }
   $log = $null
   foreach ($i in 1..120) {
-    $log = @((Invoke-RestMethod "$base/api/logs" -WebSession $s -Headers $h).logs)[0]
-    if ($log.count -gt 0 -and $log.state -notin 'parsing', 'loading') { break }
+    $log = (Invoke-RestMethod "$base/api/logs" -WebSession $s -Headers $h) | Select-Object -First 1
+    if ($log.count -gt 0) { break }
     Start-Sleep -Milliseconds 500
   }
   "Log: $($log | ConvertTo-Json -Compress -Depth 4)"
