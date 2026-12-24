@@ -55,6 +55,7 @@ Go gets security fixes about once a month. When a new version is out:
 ## 5. Icon and version resource
 
 - **Icon:** edit `build/icon/make_icon.py`, then run it and `build/make_syso.py` (needs `pip install playwright pillow`). If the README's QR code should show the new icon, run `docs/build_support.py` too.
+- **README images:** some internet providers, notably in India, block `raw.githubusercontent.com`, where GitHub loads repository images from. The README therefore links to jsDelivr copies, which GitHub delivers through its own image proxy. Each link is pinned to one commit, so the picture (including the payment QR code) can't change unnoticed. After you change an image and merge it, replace the 40-character commit in the README's image links with the new commit from `main`.
 - **Windows file properties:** edit `build/versioninfo.json`, then run `python3 build/make_syso.py`.
 
 ## 6. Keep the repository safe

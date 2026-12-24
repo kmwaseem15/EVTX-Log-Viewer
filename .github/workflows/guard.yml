@@ -33,6 +33,9 @@ jobs:
           fi
           gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[].patch // ""' | grep '^+' > added.txt || true
           pay=$(grep -niE 'upi://|paypal\.(me|com)|razorpay|ko-fi|buymeacoffee|patreon|[a-z0-9._-]+@(ok(axis|icici|sbi|hdfcbank)|ybl|ibl|axl|paytm|upi|superyes)\b' added.txt || true)
+          # the README's payment QR code must not be replaced or removed
+          qr=$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[].patch // ""' | grep -nE '^[+-].*support-upi' || true)
+          pay="$pay$qr"
           if [ -n "$hits$pay" ]; then
             echo "::error::This pull request changes protected files or payment links. Only the maintainer may change these."
             echo "$hits"; echo "$pay"; exit 1
