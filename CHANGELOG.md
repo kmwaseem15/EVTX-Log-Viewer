@@ -15,6 +15,9 @@ Notable changes in each release. Versions follow [semantic versioning](https://s
 - The event details header puts source and time on separate lines.
 - Built with **Go 1.27.5**, which includes the latest security fixes for the built-in web server and zip handling. `Build.bat` now checks the Go download against a fixed SHA-256.
 
+### Fixed
+- A Git clone on Windows now builds the same EXE, byte for byte, as the official one. Line endings used to differ.
+
 ### Safer support payments
 - The Support page checks the payment details against a pinned fingerprint and hides them if they were changed.
 - It says which receiver name to expect before you pay. The UPI ID is hidden until you ask for it.

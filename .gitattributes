@@ -1,4 +1,6 @@
-* text=auto
+# LF everywhere, also on Windows: web/ files are embedded in the EXE, and other
+# line endings would change its SHA-256 (the build is reproducible).
+* text=auto eol=lf
 *.bat   text eol=crlf
 *.go    text eol=lf
 *.woff2 binary

@@ -603,7 +603,7 @@ ol li,ul li{margin-bottom:var(--space-1)}
 <tr><td>Note: “Windows API refused this file … used the built-in parser”</td><td>The file is corrupt, truncated or from an unsupported state; the built-in parser recovered every intact chunk. Messages are not available for that log.</td></tr>
 <tr><td>Note: “File header is marked dirty”</td><td>The log was copied while Windows was writing to it. Harmless; all chunks were scanned.</td></tr>
 <tr><td>SmartScreen “Windows protected your PC”</td><td>SmartScreen only checks files tagged as downloaded from the internet (Mark of the Web). Build the EXE locally with <code>Build.bat</code>; a locally compiled EXE carries no tag and opens without the prompt. If you copy the EXE to other PCs over a share or USB it stays untagged; if you email or download it, the tag comes back. For wide distribution, sign it with your organisation's certificate (<code>signtool sign /fd SHA256 …</code>).</td></tr>
-<tr><td>Build: “Could not reach dl.google.com” / “Download failed”</td><td>A revocation-check failure (<code>CRYPT_E_REVOCATION_OFFLINE</code>) is retried automatically. The PC cannot reach go.dev or dl.google.com. Behind a proxy, run <code>set HTTPS_PROXY=http://proxy:port</code> first in the same command window. Otherwise download <code>go1.24.7.windows-amd64.zip</code> from <a href="https://go.dev/dl/">go.dev/dl</a> on any PC and run <code>Build.bat &lt;path-to-zip&gt;</code>. Already have Go 1.22+ installed? The script uses it automatically.</td></tr>
+<tr><td>Build: “Could not reach dl.google.com” / “Download failed”</td><td>A revocation-check failure (<code>CRYPT_E_REVOCATION_OFFLINE</code>) is retried automatically. The PC cannot reach go.dev or dl.google.com. Behind a proxy, run <code>set HTTPS_PROXY=http://proxy:port</code> first in the same command window. Otherwise download <code>go1.27.5.windows-amd64.zip</code> from <a href="https://go.dev/dl/">go.dev/dl</a> on any PC and run <code>Build.bat &lt;path-to-zip&gt;</code>. Already have Go 1.22+ installed? The script uses it automatically.</td></tr>
 <tr><td>Build blocked by AppLocker / antivirus</td><td>Some corporate policies block running <code>go.exe</code> from a user folder. Ask IT to allow the Go toolchain, or build on another PC and copy the resulting EXE over a share.</td></tr>
 <tr><td>Browser did not open</td><td>A message box shows the address to paste into Chrome or Edge. Opening the bare address in a different browser shows “This page needs a session key”; double-click the EXE again for a new session.</td></tr>
 <tr><td>Need to see what the EXE is doing</td><td>Run <code>EVTX_Log_Viewer.exe --console</code> to open a console window with the address and log output.</td></tr>
@@ -647,7 +647,7 @@ ol li,ul li{margin-bottom:var(--space-1)}
 <pre><code>Build.bat                                        double-click: build (downloads Go the first time)
 Build.bat /run                                   build and start the viewer
 Build.bat /clean                                 build, then delete the downloaded toolchain
-Build.bat D:\go1.24.7.windows-amd64.zip          offline PC: use a Go zip you copied over
+Build.bat D:\go1.27.5.windows-amd64.zip          offline PC: use a Go zip you copied over
 set HTTPS_PROXY=http://proxy:8080 &amp; Build.bat    behind a corporate proxy</code></pre>
 <p><code>Build.bat</code> is a plain batch file: no PowerShell is used. It relies only on tools built into Windows 10 (1803+) and 11:</p>
 <ol>
@@ -663,7 +663,7 @@ set HTTPS_PROXY=http://proxy:8080 &amp; Build.bat    behind a corporate proxy</c
 <tr><td><code>Build.bat</code></td><td>Builds <code>EVTX_Log_Viewer.exe</code> on your PC (section 12).</td></tr>
 <tr><td><code>EVTX_Log_Viewer_White_Paper.pdf</code> / <code>.html</code></td><td>This document (the HTML version is also built into the EXE under Help).</td></tr>
 <tr><td><code>README.txt</code></td><td>One-page quick start.</td></tr>
-<tr><td><code>SHA256SUMS.txt</code></td><td>Checksums of the package files, and the expected EXE hash when built with Go 1.24.7.</td></tr>
+<tr><td><code>SHA256SUMS.txt</code></td><td>Checksums of the package files, and the expected EXE hash when built with Go 1.27.5.</td></tr>
 <tr><td><code>source/</code></td><td>Complete Go source, web UI, build scripts, resources and tests.</td></tr>
 </tbody>
 </table>
