@@ -1,9 +1,9 @@
 <!-- Copyright 2026 Khan Waseem · SPDX-License-Identifier: Apache-2.0 -->
 # Code signing policy
 
-Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+> **Status (December 2026): releases are not code-signed yet.** Windows may therefore show a SmartScreen warning for the prebuilt EXE. Check it with the checksum and the build attestation below, or build it yourself with `Build.bat`. The rest of this policy applies once signing starts, which is planned through the [SignPath Foundation](https://signpath.org) programme for open-source projects.
 
-Official Windows builds of EVTX Log Viewer (`EVTX_Log_Viewer.exe`) are built from this repository's source by GitHub Actions on GitHub-hosted runners, and are signed only after a maintainer approves each release. Only the files published on this repository's [Releases](https://github.com/kmwaseem15/EVTX-Log-Viewer/releases) page are official. A signed file shows **SignPath Foundation** as the publisher in its Windows file properties (*Properties → Digital Signatures*).
+Official Windows builds of EVTX Log Viewer (`EVTX_Log_Viewer.exe`) are built from this repository's source by GitHub Actions on GitHub-hosted runners, and will be signed only after a maintainer approves each release. Only the files published on this repository's [Releases](https://github.com/kmwaseem15/EVTX-Log-Viewer/releases) page are official. A signed file will show **SignPath Foundation** as the publisher in its Windows file properties (*Properties → Digital Signatures*).
 
 ## Team roles
 

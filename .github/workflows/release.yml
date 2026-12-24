@@ -5,8 +5,9 @@ name: Release
 # signed build-provenance attestation.
 #
 # Runs when a release is published (web UI or `gh release create`), or manually
-# (Actions → Release → Run workflow) for an existing tag. It does not also run on
-# tag pushes, so one release never asks for two signing approvals.
+# (Actions → Release → Run workflow). A manual run with a new tag creates the tag
+# and the release from main; with an existing tag it rebuilds that release.
+# Release notes come from CHANGELOG.md. Steps: docs/PUBLISHING.md
 #
 # Code signing switches on by itself when the repository variable
 # SIGNPATH_ORGANIZATION_ID and the secret SIGNPATH_API_TOKEN exist.
@@ -17,7 +18,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Existing tag to build, e.g. v4.4.1"
+        description: "Version tag, e.g. v4.5.0 (new = publish from main, existing = rebuild)"
         required: true
 permissions:
   contents: write        # create the release / upload assets
@@ -34,12 +35,27 @@ jobs:
       TAG: ${{ github.event.release.tag_name || inputs.tag }}
       SIGN: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
     steps:
-      - uses: actions/checkout@v4
+      - name: find what to build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "$TAG" | grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+$' || { echo "::error::The tag must look like v4.5.0"; exit 1; }
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" >/dev/null 2>&1; then
+            echo "REF=$TAG" >> "$GITHUB_ENV"
+          elif [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            echo "New tag: it will be created on main at $GITHUB_SHA"; echo "REF=$GITHUB_SHA" >> "$GITHUB_ENV"
+          else
+            echo "::error::New releases can only be made from main"; exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ env.TAG }}
-      - uses: actions/setup-go@v5
+          ref: ${{ env.REF }}
+          persist-credentials: false
+      - name: the tag matches the version in the source
+        run: grep -q "appVersion = \"${TAG#v}\"" version.go main.go 2>/dev/null || { echo "::error::version.go does not say ${TAG#v}. Run build/set_version.py first."; exit 1; }
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: "1.24.7"
+          go-version: "1.27.5"
       - name: test
         run: go test -count=1 ./...
       - name: build (reproducible)
@@ -52,13 +68,13 @@ jobs:
       - name: upload unsigned build for signing
         if: env.SIGN == 'true'
         id: unsigned
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           path: EVTX_Log_Viewer.exe
           archive: false
       - name: sign with SignPath (waits for maintainer approval)
         if: env.SIGN == 'true'
-        uses: signpath/github-action-submit-signing-request@v3
+        uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3.3
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
@@ -114,7 +130,7 @@ jobs:
       - name: checksums
         run: sha256sum "$ZIP" EVTX_Log_Viewer.exe | tee SHA256SUMS.txt
       - name: attest build provenance
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: |
             ${{ env.ZIP }}
@@ -125,7 +141,16 @@ jobs:
         run: |
           files="$ZIP SHA256SUMS.txt"
           [ -f REPRODUCIBLE_BUILD.txt ] && files="$files REPRODUCIBLE_BUILD.txt"
-          notes="**Web edition:** no download needed (see README). **Windows:** build from the *Source code (zip)* with Build.bat (no SmartScreen warning), or download **$ZIP**, check it against **SHA256SUMS.txt**, extract and run EVTX_Log_Viewer.exe. Steps: https://github.com/${GITHUB_REPOSITORY}#get-it"
+          {
+            awk -v v="## ${TAG#v}" 'index($0, v) == 1 {on=1; next} /^## /{on=0} on' CHANGELOG.md
+            echo
+            echo "### Download"
+            echo
+            echo "- **Build it yourself (no SmartScreen warning):** download *Source code (zip)* below, extract it and run \`Build.bat\`."
+            echo "- **Prebuilt:** \`$ZIP\`. Check it against \`SHA256SUMS.txt\`, extract, and run \`EVTX_Log_Viewer.exe\`. It is not code-signed yet, so Windows may ask: *More info → Run anyway*."
+            echo
+            echo "[Step-by-step](https://github.com/${GITHUB_REPOSITORY}#get-it) · Verify where it was built: \`gh attestation verify $ZIP -R ${GITHUB_REPOSITORY}\`"
+          } > notes.md
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" $files --clobber
             # remove assets from older release layouts (e.g. a bare EXE)
@@ -133,5 +158,5 @@ jobs:
               case " $files " in *" $a "*) ;; *) gh release delete-asset "$TAG" "$a" -y ;; esac
             done
           else
-            gh release create "$TAG" $files --title "EVTX Log Viewer $TAG" --verify-tag --notes "$notes"
+            gh release create "$TAG" $files --title "EVTX Log Viewer $TAG" --target "$(git rev-parse HEAD)" --notes-file notes.md
           fi

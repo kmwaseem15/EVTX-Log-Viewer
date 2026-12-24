@@ -1,6 +1,6 @@
 # Donation & Refund Policy
 
-**EVTX Log Viewer** · Effective 16 December 2026
+**EVTX Log Viewer** · Effective 24 December 2026
 
 > **In short:** support payments are voluntary gifts to the project's author. They buy no product, service or right. Payments made by mistake, paid twice or not authorised by you are refunded when you contact us within 30 days. Nothing is shipped.
 
@@ -27,6 +27,8 @@ Each provider's own terms and privacy policy apply to the payment. The author ne
 
 Only one-time payments are offered. There are no subscriptions or automatic renewals, so there is nothing to cancel.
 
+**Check before you pay.** The official payment details appear only in the project's README and on the app's *Support* page. Your UPI app should name **Khan Waseem** as the receiver. The project never sends UPI collect requests and never asks for a PIN, OTP or card number.
+
 ## 4. Refunds
 
 Because a support payment is a gift, it is **generally non-refundable**. A refund will be made in these cases:
@@ -35,7 +37,7 @@ Because a support payment is a gift, it is **generally non-refundable**. A refun
 2. **Unauthorised payment:** the payment was made without your permission (for example, by someone using your card or account).
 3. **Legal requirement:** a refund is required by law, a court or a payment provider's rules.
 
-**How to ask:** email **khanwaseem0215@gmail.com** within **30 days** of the payment with:
+**How to ask:** email **khanwaseem0215 [at] gmail [dot] com** within **30 days** of the payment with:
 - the date and amount;
 - the method;
 - the transaction or UTR reference;
@@ -59,6 +61,6 @@ When you pay, the author receives limited payment details (such as your name, UP
 
 ## 8. Contact
 
-**Khan Waseem**, Mumbai, Maharashtra, India · **khanwaseem0215@gmail.com**
+**Khan Waseem**, Mumbai, Maharashtra, India · **khanwaseem0215 [at] gmail [dot] com**
 
 These terms form part of the [Terms of Use](TERMS.md). Indian law applies, as set out there.

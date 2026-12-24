@@ -11,11 +11,16 @@
 <div class="paygrid" id="paygrid">
   <section class="paycard hidden" id="cardUPI" aria-labelledby="upiH">
     <div class="paycard-h"><h3 id="upiH">UPI</h3><span class="tag">India</span></div>
+    <div class="upibody">
+    <div class="qr" id="qr" role="img" aria-label="UPI QR code"></div>
+    <div class="upiside">
     <p class="muted">Scan with any UPI app: Google Pay, PhonePe, Paytm, BHIM or your bank's app.</p>
     <div class="chips" id="chipsINR" role="group" aria-label="Amount in rupees"></div>
-    <div class="qr" id="qr" role="img" aria-label="UPI QR code"></div>
     <a class="btn primary hidden" id="upiOpen" href="#">Open UPI app</a>
-    <div class="upiid"><span class="muted">UPI ID</span><code id="upiId"></code><button class="btn sm" id="upiCopy" type="button">Copy</button></div>
+    <div class="upiid"><span class="muted">UPI ID</span><code id="upiId">••••••••@••••••••</code><button class="icon-btn" id="upiShow" type="button" title="Show the UPI ID" aria-label="Show the UPI ID"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button><button class="icon-btn hidden" id="upiCopy" type="button" title="Copy the UPI ID" aria-label="Copy the UPI ID"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 5.5v-.2a1.8 1.8 0 0 0-1.8-1.8H6.3a2.8 2.8 0 0 0-2.8 2.8v7.4a1.8 1.8 0 0 0 1.8 1.8h.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><span class="muted" id="upiCopied" aria-live="polite"></span></div>
+    <p class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Before you pay, check that your UPI app names <b id="upiPayee"></b> as the receiver. If it shows anyone else, stop.</span></p>
+    </div>
+    </div>
   </section>
   <section class="paycard hidden" id="cardRzp" aria-labelledby="rzpH">
     <div class="paycard-h"><h3 id="rzpH">Card, UPI or netbanking</h3><span class="tag">India and international</span></div>
@@ -28,10 +33,11 @@
     <div class="chips" id="chipsUSD" role="group" aria-label="Amount in US dollars"></div>
     <a class="btn primary" id="ppLink" href="#" target="_blank" rel="noopener">Pay with PayPal</a>
   </section>
+  <p class="tampered hidden" id="tampered" role="alert"><b>Don't pay from this page.</b> Its payment details don't match the official ones, so they are hidden. This copy of the app may have been changed. Get the official one from <a href="https://github.com/kmwaseem15/EVTX-Log-Viewer">github.com/kmwaseem15/EVTX-Log-Viewer</a>.</p>
   <p class="muted hidden" id="noPay">Payment options are being set up. In the meantime, the free ways to help below make a big difference.</p>
 </div>
 
-<p class="fine">Support is a voluntary gift. It doesn't buy a licence, support or features, the app stays the same for everyone, and it isn't tax-deductible. Payments made by mistake or without your permission are refunded if you contact us within 30 days: see the <a href="donations.html">Donation &amp; Refund Policy</a>. <b>The only official payment details are the ones on this page.</b> Ignore anyone else who asks for money in the project's name.</p>
+<p class="fine" id="payNote">Support is a voluntary gift. It doesn't buy a licence, support or features, the app stays the same for everyone, and it isn't tax-deductible. Payments made by mistake or without your permission are refunded if you contact us within 30 days: see the <a href="donations.html">Donation &amp; Refund Policy</a>. <b>The only official payment details are the ones on this page and in the project's README on GitHub.</b> The project never sends UPI collect requests, never asks for a PIN, OTP or card number, and never contacts you for money. Decline and report anyone who does.</p>
 
 <h2 id="free-ways">Free ways to help</h2>
 <ul>

@@ -4,7 +4,7 @@
 import base64, io, re, sys, os
 from PIL import Image
 root = os.path.dirname(os.path.abspath(__file__))
-shots = sys.argv[1]
+shots = sys.argv[1]  # folder with the screenshots named in guide.src.html
 src = open(os.path.join(root, 'guide.src.html'), encoding='utf-8').read()
 def img(m):
     name = m.group(1)

@@ -38,11 +38,16 @@ func main() {
 	noBrowser := flag.Bool("no-browser", false, "do not open the browser automatically")
 	console := flag.Bool("console", false, "show a console window with the address and log output (troubleshooting)")
 	idle := flag.Duration("idle-exit", 90*time.Second, "stop after the last browser tab has been closed for this long (0 = never)")
+	version := flag.Bool("version", false, "print the version and exit")
 	flag.Usage = func() {
-		fmt.Fprintf(os.Stderr, "%s %s\n\nUsage: EVTX_Log_Viewer.exe [options] [file.evtx ...]\n\n", appName, appVersion)
+		fmt.Fprintf(os.Stderr, "%s %s\n\nUsage: EVTX_Log_Viewer.exe [options] [file.evtx | file.zip | folder ...]\n\n", appName, appVersion)
 		flag.PrintDefaults()
 	}
 	flag.Parse()
+	if *version {
+		fmt.Println(appName, appVersion)
+		return
+	}
 	debug.SetGCPercent(60)
 	if *console {
 		openConsole()
@@ -98,13 +103,35 @@ func main() {
 		}
 	}()
 
-	// files passed on the command line (or dropped onto the EXE icon)
+	// files and folders passed on the command line (or dropped onto the EXE icon)
+	var problems []string
 	for _, a := range flag.Args() {
 		if abs, err := filepath.Abs(a); err == nil {
 			a = abs
 		}
-		if st, err := os.Stat(a); err == nil && !st.IsDir() {
-			store.AddFile(a, filepath.Base(a), false, OpenOptions{Parser: "auto", Messages: true})
+		st, err := os.Stat(a)
+		if err != nil {
+			problems = append(problems, a+": not found")
+			continue
+		}
+		paths := []string{a}
+		if st.IsDir() {
+			if paths = evtxInDir(a); len(paths) == 0 {
+				problems = append(problems, a+": no .evtx files in this folder")
+			}
+		}
+		for _, p := range paths {
+			if _, err := store.AddFile(p, filepath.Base(p), false, OpenOptions{Parser: "auto", Messages: true}); err != nil {
+				problems = append(problems, p+": "+err.Error())
+			}
+		}
+	}
+	if len(problems) > 0 {
+		for _, m := range problems {
+			fmt.Println("  not opened:", m)
+		}
+		if !*noBrowser {
+			go showMessage(appName, "Some items could not be opened:\n\n"+strings.Join(problems, "\n"), false)
 		}
 	}
 

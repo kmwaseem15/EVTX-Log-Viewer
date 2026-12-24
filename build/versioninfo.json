@@ -1,21 +1,27 @@
 {
   "FixedFileInfo": {
-    "FileVersion": {"Major": 4, "Minor": 4, "Patch": 1, "Build": 0},
-    "ProductVersion": {"Major": 4, "Minor": 4, "Patch": 1, "Build": 0},
-    "FileFlagsMask": "3f", "FileFlags ": "00", "FileOS": "040004", "FileType": "01", "FileSubType": "00"
+    "FileVersion": {
+      "Major": 4,
+      "Minor": 5,
+      "Patch": 0,
+      "Build": 0
+    },
+    "ProductVersion": {
+      "Major": 4,
+      "Minor": 5,
+      "Patch": 0,
+      "Build": 0
+    }
   },
   "StringFileInfo": {
     "Comments": "Portable Windows Event Log (EVTX) viewer. Runs a private web UI on 127.0.0.1. https://github.com/kmwaseem15/EVTX-Log-Viewer",
     "CompanyName": "Khan Waseem",
     "FileDescription": "EVTX Log Viewer",
-    "FileVersion": "4.4.1.0",
+    "FileVersion": "4.5.0.0",
     "InternalName": "EVTX_Log_Viewer",
     "LegalCopyright": "Copyright (c) 2026 Khan Waseem. Licensed under Apache-2.0.",
     "OriginalFilename": "EVTX_Log_Viewer.exe",
     "ProductName": "EVTX Log Viewer",
-    "ProductVersion": "4.4.1"
-  },
-  "VarFileInfo": {"Translation": {"LangID": "0409", "CharsetID": "04B0"}},
-  "IconPath": "build/app.ico",
-  "ManifestPath": "build/app.manifest"
+    "ProductVersion": "4.5.0"
+  }
 }

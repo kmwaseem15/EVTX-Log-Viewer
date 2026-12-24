@@ -151,6 +151,8 @@ Details: [Privacy Policy](PRIVACY.md) · [Terms of Use](TERMS.md) · [Acceptable
 | `--port N` | Use a fixed port instead of a random one |
 | `--no-browser` | Do not open the browser automatically |
 | `--idle-exit 5m` | Stop after this long without an open tab (`0` = never) |
+| `--version` | Print the version and exit |
+| `file.evtx`, `logs.zip` or a folder | Open these at start. You can also drop them onto the EXE; a folder opens every `.evtx` file in it |
 
 ## 12. Troubleshooting
 

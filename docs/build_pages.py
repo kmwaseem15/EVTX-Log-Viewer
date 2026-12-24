@@ -44,6 +44,10 @@ def render(src, out, label, ver):
     # other repository documents (TRADEMARKS.md, CONTRIBUTING.md, …) live on GitHub only
     body = re.sub(r'href="([A-Za-z_]+\.md)(#[^"]*)?"', r'href="https://github.com/kmwaseem15/EVTX-Log-Viewer/blob/main/\1\2"', body)
     body = re.sub(r'<a href="(https?://[^"]+)"', r'<a href="\1" target="_blank" rel="noopener noreferrer"', body)
+    # "name [at] host [dot] com" becomes a button; doc.js turns it into a mailto link when clicked,
+    # so the address is never in the page source in a form that address harvesters collect
+    body = re.sub(r"<strong>([\w.+-]+) \[at\] ([\w-]+) \[dot\] (\w+)</strong>",
+                  r'<button type="button" class="email" title="Click to write an e-mail">\1 [at] \2 [dot] \3</button>', body)
     body = re.sub(r"<table>", '<div class="tablewrap"><table>', body).replace("</table>", "</table></div>")
     toc = "" if raw else (conv.toc if "<li>" in conv.toc else "")
     extra_head = '\n<link rel="stylesheet" href="support.css">' if out == "support.html" else ""

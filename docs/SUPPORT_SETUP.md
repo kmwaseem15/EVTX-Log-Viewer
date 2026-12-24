@@ -1,11 +1,18 @@
 <!-- Copyright 2026 Khan Waseem · SPDX-License-Identifier: Apache-2.0 -->
 # Support payments setup (maintainer guide)
 
-The app's **Support** page (`web/support.html`, opened by the heart button in the header) reads its payment options from **`web/support.json`**. An option with an empty link stays hidden, so you can add payment methods one at a time. Change the file, open a pull request, and the next release and website deploy include it.
+The app's **Support** page (`web/support.html`, opened by the heart button in the header) reads its payment options from **`web/support.json`**. An option with an empty link stays hidden, so you can add payment methods one at a time. 
+
+To change anything:
+
+1. Edit `web/support.json`. The UPI ID `name@bank` is stored in two parts, so address harvesters don't pick it up.
+2. Run `pip install segno pillow && python3 docs/build_support.py`. It pins the new details and redraws the README's QR code.
+3. **Scan `docs/images/support-upi.png` with your own phone** and check the name and UPI ID it shows.
+4. Open a pull request. The next release and website deploy include it.
 
 ```json
 {
-  "upi": { "id": "khan.1296@superyes", "payee": "Khan Waseem", "note": "Support EVTX Log Viewer" },
+  "upi": { "user": "name", "handle": "bank", "payee": "Khan Waseem", "note": "Support EVTX Log Viewer" },
   "razorpay": "https://razorpay.me/@yourhandle",
   "paypal": "https://paypal.me/yourname",
   "amountsINR": [99, 249, 499, 999],
@@ -38,3 +45,15 @@ Create a personal or business PayPal account in India, link your bank account, a
 ## Tax and records
 
 Keep payment records for as long as Indian tax law requires (the Privacy Policy says up to 8 years). Gifts from people who aren't relatives can be taxable income above a yearly threshold. Ask a chartered accountant how to report them, and whether you need a purpose code for payments from abroad.
+
+## How the details are protected
+
+| Risk | Protection |
+|---|---|
+| Someone's pull request swaps the UPI ID or a payment link | The *Payment and policy guard* check fails for everyone except the maintainer; `CODEOWNERS` asks for your review |
+| `support.json` is changed in a copy or on the website | The Support page compares it with the SHA-256 pinned in `support.js`. If they differ, it hides every payment option and warns the visitor |
+| A mistake while editing | `repo_test.go` fails CI and the release until `docs/build_support.py` has been run |
+| Fake collect requests or "support" messages | The Support page and README say the project never sends them |
+| Address harvesting | The UPI ID and e-mail address are not stored as plain addresses in current files (`repo_test.go` checks this) |
+
+These steps stop tampering with the official project and make accidents obvious. They can't stop someone from publishing their own modified copy; report those as described in [TRADEMARKS.md](../TRADEMARKS.md). Both addresses were in plain text in the repository before version 4.5.0, so they stay visible in its history.
