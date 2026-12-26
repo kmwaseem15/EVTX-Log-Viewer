@@ -37,17 +37,17 @@ const bucket = lv => (lv === 0 || lv === 4) ? 4 : (lv >= 1 && lv <= 5 ? lv : 5);
 
 const COLS = [
   { id: "pin", label: "Bookmark", head: `<svg class="ic" aria-hidden="true"><use href="#i-star"/></svg>`, w: 34, cls: "pinc" },
-  { id: "src", label: "Source", w: 160, sort: "source", mergedOnly: true },
-  { id: "time", label: "Time", w: 196, sort: "time", cls: "mono" },
-  { id: "level", label: "Level", w: 124, sort: "level" },
-  { id: "id", label: "Event ID", w: 84, sort: "eventId", cls: "mono num", num: true },
-  { id: "prov", label: "Provider", w: 240, sort: "provider" },
+  { id: "src", label: "Source", w: 150, sort: "source", mergedOnly: true },
+  { id: "time", label: "Time", w: 184, sort: "time", cls: "mono" },
+  { id: "level", label: "Level", w: 118, sort: "level" },
+  { id: "id", label: "Event ID", w: 76, sort: "eventId", cls: "mono num", num: true },
+  { id: "prov", label: "Provider", w: 194, sort: "provider" },
   { id: "task", label: "Task", w: 70, sort: "task", cls: "mono dim" },
-  { id: "comp", label: "Computer", w: 170, sort: "computer", cls: "dim" },
+  { id: "msg", label: "Message / EventData", w: 0, cls: "msg", flex: true }, // before the columns that rarely change, so it is on screen in every view
+  { id: "comp", label: "Computer", w: 146, sort: "computer", cls: "dim" },
   { id: "chan", label: "Channel", w: 150, cls: "dim" },
   { id: "user", label: "User", w: 160, sort: "user", cls: "mono dim" },
-  { id: "rec", label: "Record ID", w: 96, sort: "record", cls: "mono dim num", num: true },
-  { id: "msg", label: "Message / EventData", w: 0, cls: "msg", flex: true }
+  { id: "rec", label: "Record ID", w: 88, sort: "record", cls: "mono dim num", num: true }
 ];
 const DEFAULT_COLS = { pin: true, src: true, time: true, level: true, id: true, prov: true, task: false, comp: true, chan: false, user: false, rec: true, msg: true };
 
@@ -376,6 +376,15 @@ function renderParsing() {
   el.classList.add("hidden");
 }
 
+/* ------------------------------------------------------------------ start-page figure
+   figure.js calls this with its drawing. It is decoration: the page works the same without it. */
+window.hairline = fig => {
+  const stage = $("emptyFig"); if (!stage || !window.HL) return;
+  HL.inject(document);
+  stage.setAttribute("data-hairline", fig.name);
+  fig.mount({ stage, svg: HL.mk("svg", { viewBox: "0 0 400 320" }, stage), read: {} }, fig.range[1]);
+};
+
 /* ------------------------------------------------------------------ state component
    One pattern for empty / error / progress states. Buttons carry data-sact;
    a single delegated listener runs them (no inline handlers). */
@@ -479,6 +488,7 @@ function updateFilterChrome() {
   $("fTextClear").classList.toggle("hidden", !f.text);
   const tl = $("fTime");
   tl.classList.toggle("active", !!(f.from || f.to));
+  tl.setAttribute("aria-label", f.from || f.to ? "Time range (set)" : "Time range");
   $("fTimeLbl").textContent = (f.from || f.to) ? `${f.from ? fmtTime(f.from).slice(0, 19) : "…"} → ${f.to ? fmtTime(f.to).slice(0, 19) : "…"}` : "Any time";
 }
 const onFilterInput = debounce(() => { const t = cur(); if (!t) return; for (const [id, k] of FIELDS) t.f[k] = $(id).value; updateFilterChrome(); runQuery(); }, 200);
@@ -503,10 +513,12 @@ let advOpen = uiPref.get("advOpen", false);
 function layoutFilters() {
   const bar = $("filters"); if (!bar.clientWidth) return;
   // measure the full single-row layout; fold only if it would wrap
-  bar.classList.remove("compact", "adv-open");
+  bar.classList.remove("compact", "tight", "adv-open");
   const first = $("btnSide"), last = $("fClear");
-  const compact = last.offsetTop > first.offsetTop + 4;
+  const wraps = () => last.offsetTop > first.offsetTop + 4;
+  const compact = wraps();
   bar.classList.toggle("compact", compact);
+  bar.classList.toggle("tight", compact && wraps()); // still too narrow (details open): buttons keep their icon only
   bar.classList.toggle("adv-open", compact && advOpen);
   $("fMore").setAttribute("aria-expanded", String(compact && advOpen));
   if (cur()) requestAnimationFrame(() => renderRows()); // grid height may have changed
@@ -667,7 +679,7 @@ async function runQuery(opts = {}) {
   renderCounts(); renderSide(); drawHist(); updateFilterChrome();
   const empty = $("gridEmpty");
   if (!res.matched && !(res.pending || []).length && res.total) {
-    empty.innerHTML = stateHTML({ title: "No events match these filters", text: `${nf(res.total)} events in ${tabLogs(t).length > 1 ? "these logs" : "this log"}. Loosen or reset the filters to see them.`,
+    empty.innerHTML = stateHTML({ title: "No events match these filters", text: `Filtering by ${t.f.pinned ? "bookmarks" + (filterSummary(t.f) === "none" ? "" : " · ") : ""}${filterSummary(t.f) === "none" ? "" : filterSummary(t.f)}. ${tabLogs(t).length > 1 ? "These logs hold" : "This log holds"} ${nf(res.total)} events.`,
       actions: [{ label: "Reset filters", act: "reset-filters", kind: "primary" }] });
     empty.classList.remove("hidden");
   } else if (!res.total && !(res.pending || []).length && tabLogs(t).every(id => S.logs.get(id)?.status === "ready")) {
@@ -703,7 +715,7 @@ function computeTemplate() {
   const avail = body.clientWidth || 1000;
   let fixed = 0;
   for (const c of cols) if (!c.flex) fixed += S.widths[c.id] || c.w;
-  const flexW = Math.max(380, avail - fixed);
+  const flexW = Math.max(320, avail - fixed);
   S.template = cols.map(c => (c.flex ? flexW : (S.widths[c.id] || c.w)) + "px").join(" ");
   S.rowWidth = fixed + flexW;
   $("gridRows").style.width = S.rowWidth + "px";
@@ -769,7 +781,7 @@ function levelCell(r) {
 function cellHTML(c, r, terms, merged) {
   switch (c.id) {
     case "pin": { const on = S.pins.has(r.l + ":" + r.s); return `<button class="pin${on ? " on" : ""}" data-pin aria-pressed="${on}" aria-label="${on ? "Remove bookmark" : "Bookmark this event"}" title="${on ? "Remove bookmark" : "Bookmark (B)"}"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></button>`; }
-    case "src": return `<span class="srcchip" style="--c:${colorVar(r.l)}"><i></i><span>${esc(logName(r.l))}</span></span>`;
+    case "src": return `<span class="srcchip"><span>${esc(logName(r.l))}</span></span>`;
     case "time": return fmtTime(r.ms, r.t);
     case "level": return levelCell(r);
     case "id": return `<button class="copy" data-copy="${r.id}" data-copy-label="Event ID" title="Copy Event ID ${r.id}">${r.id}</button>`;
@@ -903,7 +915,7 @@ function renderSide() {
     parts.push(`<div class="sec"><h3><svg class="ic ic-sm" aria-hidden="true"><use href="#i-file"/></svg>Log</h3><div class="card">
       <div class="side-title"><span class="dot" style="--c:${colorVar(t.logId)}"></span>${esc(l.name)}</div>
       <dl class="kv">
-        <dt>Events</dt><dd class="mono">${nf(l.count)}</dd>
+        <dt>Events</dt><dd>${nf(l.count)}</dd>
         ${l.size ? `<dt>Size</dt><dd>${fmtBytes(l.size)}</dd>` : ""}
         ${l.first ? `<dt>First</dt><dd class="mono" title="${esc(fmtTime(l.first))}">${esc(fmtTime(l.first).slice(0, 19))}</dd><dt>Last</dt><dd class="mono" title="${esc(fmtTime(l.last))}">${esc(fmtTime(l.last).slice(0, 19))}</dd><dt>Span</dt><dd>${fmtDur(l.last - l.first)}</dd>` : ""}
         ${(l.channels || []).length ? `<dt>Channel</dt><dd title="${esc(l.channels.join(", "))}">${esc(l.channels[0])}</dd>` : ""}
@@ -947,8 +959,8 @@ function renderSide() {
         <span class="bg" style="width:${(i.n / max * 100).toFixed(1)}%"></span><span class="k${mono ? " mono" : ""}">${esc(i.k || "(empty)")}</span><span class="n">${nf(i.n)}</span></div>`;
     }).join("") + `</div></div>`;
   };
-  parts.push(facet("Top Event IDs", st?.topIds, "id", true));
-  parts.push(facet("Top Providers", st?.topProviders, "prov"));
+  parts.push(facet("Top event IDs", st?.topIds, "id", true));
+  parts.push(facet("Top providers", st?.topProviders, "prov"));
   if ((st?.topComputers || []).length > 1) parts.push(facet("Computers", st.topComputers, "comp"));
   el.innerHTML = parts.join("");
 }
@@ -986,6 +998,9 @@ function drawHist() {
   const t = cur(), cv = $("hist");
   const hist = t?.res?.stats?.hist;
   const dpr = window.devicePixelRatio || 1;
+  // merged view: one thin lane per log, in the log's own colour, shows when each one was active
+  const lanes = (hist?.lanes || []).slice(0, 8), laneH = lanes.length ? lanes.length * 6 + 4 : 0;
+  $("timeline").style.setProperty("--lanes", laneH + "px");
   const W = cv.clientWidth, Hh = cv.clientHeight;
   cv.width = W * dpr; cv.height = Hh * dpr;
   const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, Hh);
@@ -996,12 +1011,12 @@ function drawHist() {
     if (empty) {
       g.fillStyle = cssVar("--color-text-tertiary");
       g.font = `12px ${cssVar("--font-sans") || "sans-serif"}`; g.textAlign = "center"; g.textBaseline = "middle";
-      g.fillText(t.f.pinned ? "No bookmarked events in this view" : t.res.total ? "No timeline data for the current filters" : "No events", W / 2, Hh / 2);
+      g.fillText(t.res.total ? "" : "No events", W / 2, Hh / 2);
     }
     cv.setAttribute("aria-label", empty ? "Timeline: no matching events" : "Timeline");
     return;
   }
-  const n = hist.series[0].length, padX = 8, top = 8, bot = Hh - 2;
+  const n = hist.series[0].length, padX = 8, top = 8, bot = Hh - 2 - laneH;
   const bw = (W - padX * 2) / n;
   const tot = i => hist.series[0][i] + hist.series[1][i] + hist.series[2][i] + hist.series[3][i];
   let max = 1; for (let i = 0; i < n; i++) max = Math.max(max, tot(i));
@@ -1018,6 +1033,13 @@ function drawHist() {
     }
     if (i === H.hover) { g.fillStyle = cssVar("--color-accent-soft"); g.fillRect(x, top - 6, bw, bot - top + 6); }
   }
+  lanes.forEach((ln, k) => {
+    const y = bot + 5 + k * 6, peak = Math.max(1, ...ln.n);
+    g.fillStyle = cssVar("--color-surface-3"); g.fillRect(padX, y, W - padX * 2, 4);
+    g.fillStyle = cssVar(colorVar(ln.log).slice(4, -1));
+    ln.n.forEach((v, i) => { if (v) { g.globalAlpha = 0.45 + 0.55 * Math.pow(v / peak, 0.4); g.fillRect(padX + i * bw, y, Math.max(2, bw), 4); } });
+    g.globalAlpha = 1;
+  });
   const toX = ms => padX + (ms - hist.start) / (hist.end - hist.start) * (W - padX * 2);
   const f = t.f;
   const sel = H.brush ? [Math.min(H.brush.a, H.brush.b), Math.max(H.brush.a, H.brush.b)] : (f.from || f.to) ? [f.from ? toX(f.from) : padX, f.to ? toX(f.to) : W - padX] : null;
@@ -1058,6 +1080,7 @@ $("timeline").addEventListener("mousemove", e => {
   const names = ["Critical/Error", "Warning", "Information", "Verbose"];
   tip.innerHTML = `<b>${esc(fmtTime(b0).slice(0, 19))}</b> → ${esc(fmtTime(b1).slice(11, 19))}<br>` +
     [0, 1, 2, 3].filter(s => h.series[s][i]).map(s => `<div class="r"><i class="swatch" style="--c:${c[s]}"></i>${names[s]} ${nf(h.series[s][i])}</div>`).join("") +
+    (h.lanes || []).filter(ln => ln.n[i]).map(ln => `<div class="r"><i class="swatch" style="--c:${colorVar(ln.log)}"></i>${esc(logName(ln.log))} ${nf(ln.n[i])}</div>`).join("") +
     `<div class="hint mt-1">Drag to select a range · double-click to clear</div>`;
   tip.style.left = Math.min(Math.max(a.x, 140), $("timeline").clientWidth - 140) + "px";
   tip.classList.remove("hidden");
@@ -1513,7 +1536,7 @@ function openHelp() {
       <code>logon failure</code><span>all words must appear (any field, case-insensitive)</span>
       <code>"exact phrase"</code><span>phrase match</span>
       <code>-svchost</code><span>exclude events containing the word</span>
-      <code>id:4625</code> <span>field search — also <code>provider:</code> <code>user:</code> <code>computer:</code> <code>channel:</code> <code>data:</code> <code>msg:</code> <code>task:</code> <code>record:</code></span>
+      <code>id:4625</code> <span>field search; also <code>provider:</code> <code>user:</code> <code>computer:</code> <code>channel:</code> <code>data:</code> <code>msg:</code> <code>task:</code> <code>record:</code></span>
       <code>4624, 4600-4700, !4688</code><span>Event ID box: exact IDs, ranges, ! excludes</span>
       <code>Microsoft, !Kernel</code><span>Provider / Computer / Channel / User boxes: comma = OR, ! excludes</span>
     </div>
@@ -1527,8 +1550,8 @@ function openHelp() {
       <kbd>B</kbd><span>bookmark the selected event</span><span><kbd>Shift+F10</kbd> <kbd>Menu</kbd></span><span>actions for the selected event (same as right-click)</span>
     </div>
     <h4>Tips</h4>
-    <p><b>Right-click</b> an event for quick filters, ±5 min in all logs, bookmarking and copying. <b>Presets</b> (next to Reset filters) apply common investigations — logon failures, new services, cleared logs — and you can save your own. Star events with <kbd>B</kbd>, then use <b>Bookmarked</b> above the grid to see only them and <b>Export → Copy bookmarked as Markdown</b> for a ticket-ready timeline. The marker on the timeline shows where the selected event sits.</p>
-    <p>Drag across the timeline to zoom into a time range; double-click it to reset. In event details, <b>±5 min in all logs</b> jumps to a merged timeline around that event — the fastest way to correlate System, Application and Security. Double-click a tab name to rename it.</p>
+    <p><b>Right-click</b> an event for quick filters, ±5 min in all logs, bookmarking and copying. <b>Presets</b> (next to Reset filters) apply common investigations such as logon failures, new services and cleared logs, and you can save your own. Star events with <kbd>B</kbd>, then use <b>Bookmarked</b> above the grid to see only them and <b>Export → Copy bookmarked as Markdown</b> for a ticket-ready timeline. The marker on the timeline shows where the selected event sits. In a merged view, the coloured lanes under it show when each log was active.</p>
+    <p>Drag across the timeline to zoom into a time range; double-click it to reset. In event details, <b>±5 min in all logs</b> opens a merged timeline around that event, so you can compare System, Application and Security side by side. Double-click a tab name to rename it.</p>
     <h4>Session</h4>
     <div class="help-grid"><span>Parser</span><span>${i.apiAvailable ? esc(i.apiName) + " with built-in BinXML fallback" : "Built-in BinXML parser"}</span>
       <span>Privileges</span><span>${i.admin ? "Administrator" : "Standard user"}</span><span>Host</span><span>${esc(i.host || "")} · ${esc(i.os || "")} · ${i.cpus || "?"} CPUs</span></div>

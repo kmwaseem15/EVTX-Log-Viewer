@@ -245,11 +245,29 @@ func (e *Event) dataSummary() string {
 	return sb.String()
 }
 
+// dataPreview is dataSummary without the fields that say nothing in a table
+// row: empty values, "-", bare GUIDs, and Sysmon's UtcTime, which repeats the
+// Time column.
+// Search, details and exports still use every field.
+func (e *Event) dataPreview() string {
+	kept := make([]KV, 0, len(e.Data))
+	for _, kv := range e.Data {
+		if v := strings.TrimSpace(kv.V); v == "" || v == "-" || kv.K == "UtcTime" || (len(v) == 38 && v[0] == '{' && v[37] == '}') {
+			continue
+		}
+		kept = append(kept, kv)
+	}
+	if len(kept) == 0 {
+		return e.dataSummary()
+	}
+	return (&Event{Data: kept}).dataSummary()
+}
+
 // preview is the single-line text shown in the table's Message column.
 func (e *Event) preview(max int) string {
 	s := e.Message
 	if s == "" {
-		s = e.dataSummary()
+		s = e.dataPreview()
 	}
 	s = collapseSpace(s)
 	if len(s) > max {

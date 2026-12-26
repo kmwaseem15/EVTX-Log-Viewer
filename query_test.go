@@ -5,6 +5,7 @@ package main
 
 import (
 	"fmt"
+	"strings"
 	"testing"
 	"time"
 )
@@ -192,5 +193,48 @@ func TestBookmarkFilter(t *testing.T) {
 	}
 	if _, err := run(&Query{Logs: []uint16{1}, Pins: []string{"x"}}, []*Log{a}); err == nil {
 		t.Error("invalid bookmark key accepted")
+	}
+}
+
+func TestMergedHistogramHasOneLanePerLog(t *testing.T) {
+	var a, b []Event
+	for i := 0; i < 300; i++ {
+		a = append(a, ev(i, uint8(1+i%5), 1, "A"))
+	}
+	for i := 0; i < 200; i++ {
+		b = append(b, ev(400+i, 4, 2, "B"))
+	}
+	la, lb := mkLog(1, "a", a), mkLog(2, "b", b)
+	r := mustRun(t, &Query{}, la, lb)
+	if len(r.Stats.Hist.Lanes) != 2 {
+		t.Fatalf("lanes: %d, want 2", len(r.Stats.Hist.Lanes))
+	}
+	for i := 0; i < histBuckets; i++ {
+		var all, lanes int32
+		for s := 0; s < 4; s++ {
+			all += r.Stats.Hist.Series[s][i]
+		}
+		for _, l := range r.Stats.Hist.Lanes {
+			lanes += l.N[i]
+		}
+		if all != lanes {
+			t.Fatalf("bucket %d: %d events by level, %d by log", i, all, lanes)
+		}
+	}
+	if one := mustRun(t, &Query{}, la); len(one.Stats.Hist.Lanes) != 0 {
+		t.Error("a single log needs no lanes")
+	}
+}
+
+func TestPreviewSkipsEmptyFields(t *testing.T) {
+	e := &Event{Data: []KV{{K: "RuleName", V: "-"}, {K: "UtcTime", V: "2020-10-20 11:50:55.223"}, {K: "ProcessGuid", V: "{23F38D93-CF1E-5F8E-C908-000000000C00}"}, {K: "Image", V: "C:\\a.exe"}}}
+	if got := e.preview(360); got != "Image=C:\\a.exe" {
+		t.Errorf("preview %q", got)
+	}
+	if got := e.dataSummary(); !strings.Contains(got, "RuleName=-") || !strings.Contains(got, "ProcessGuid=") {
+		t.Errorf("exports must keep every field: %q", got)
+	}
+	if got := (&Event{Data: []KV{{K: "A", V: "-"}}}).preview(360); got != "A=-" {
+		t.Errorf("nothing else to show: %q", got)
 	}
 }

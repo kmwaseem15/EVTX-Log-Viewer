@@ -111,8 +111,8 @@ select:focus-visible,.field:focus-visible,.input:focus-visible{border-color:var(
 .main{display:flex;flex-direction:column;min-width:0;min-height:0}
 
 .sec{margin-bottom:var(--space-4)}
-.sec h3{font-size:var(--text-xs);letter-spacing:var(--tracking-caps);text-transform:uppercase;color:var(--color-text-tertiary);margin:0 var(--space-1) var(--space-2);font-weight:var(--weight-bold);display:flex;align-items:center;gap:6px}
-.sec h3 .act{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:var(--weight-semibold);color:var(--color-accent);cursor:pointer;font-size:var(--text-xs)}
+.sec h3{font-size:var(--text-xs);color:var(--color-text-tertiary);margin:0 var(--space-1) var(--space-2);font-weight:var(--weight-bold);display:flex;align-items:center;gap:6px}
+.sec h3 .act{margin-left:auto;font-weight:var(--weight-semibold);color:var(--color-accent);cursor:pointer;font-size:var(--text-xs)}
 .card{background:var(--color-surface-2);border:1px solid var(--color-border-subtle);border-radius:var(--radius-lg);padding:10px var(--space-3)}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:var(--space-1) 10px;font-size:var(--text-sm)}
 .kv dt{color:var(--color-text-tertiary)}
@@ -247,10 +247,10 @@ select:focus-visible,.field:focus-visible,.input:focus-visible{border-color:var(
 .dbody{flex:1;overflow:auto;padding:14px}
 .dacts{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:var(--space-3)}
 .msgbox{white-space:pre-wrap;word-break:break-word;background:var(--color-surface-2);border:1px solid var(--color-border-subtle);border-radius:var(--radius-md);padding:var(--space-3) var(--space-3);line-height:var(--leading-relaxed);font-size:var(--text-base);max-height:44vh;overflow:auto}
-.msgbox.none{color:var(--color-text-tertiary);font-style:italic}
+.msgbox.none{color:var(--color-text-tertiary);}
 .fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:var(--space-3)}
 .fg{background:var(--color-surface-2);border:1px solid var(--color-border-subtle);border-radius:var(--radius-md);padding:6px var(--space-2);min-width:0;position:relative}
-.fg small{display:block;color:var(--color-text-tertiary);font-size:var(--text-xs);text-transform:uppercase;letter-spacing:.05em;font-weight:var(--weight-semibold)}
+.fg small{display:block;color:var(--color-text-tertiary);font-size:var(--text-xs);font-weight:var(--weight-semibold)}
 .fg div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--text-base)}
 .fg .mono{font-size:var(--text-sm)}
 .fg .qf{position:absolute;right:4px;top:4px;opacity:0}
@@ -274,7 +274,7 @@ pre.xml{margin:0;padding:var(--space-3) var(--space-3);background:var(--color-su
 .sb-right{margin-left:auto;font-family:var(--font-mono);font-size:var(--text-xs)}
 
 /* ---------------- overlays ---------------- */
-.dropzone{position:fixed;inset:0;z-index:var(--z-dropzone);background:color-mix(in srgb,var(--color-bg) 70%,transparent);backdrop-filter:blur(3px);display:grid;place-items:center;pointer-events:none}
+.dropzone{position:fixed;inset:0;z-index:var(--z-dropzone);background:color-mix(in srgb,var(--color-bg) 70%,transparent);display:grid;place-items:center;pointer-events:none}
 .dropzone>div{border:2px dashed var(--color-accent);border-radius:var(--radius-xl);padding:44px var(--space-16);background:var(--color-surface-1);display:flex;flex-direction:column;align-items:center;gap:var(--space-2);box-shadow:var(--shadow-lg);color:var(--color-accent)}
 .dropzone b{font-size:var(--text-xl);color:var(--color-text)}
 .dropzone span{color:var(--color-text-secondary)}
@@ -284,12 +284,12 @@ pre.xml{margin:0;padding:var(--space-3) var(--space-3);background:var(--color-su
 .mi small{margin-left:auto;color:var(--color-text-tertiary);font-size:var(--text-xs)}
 .mi input{accent-color:var(--color-accent);margin:0}
 .msep{height:1px;background:var(--color-border);margin:var(--space-1) var(--space-1)}
-.mhead{font-size:var(--text-xs);letter-spacing:var(--tracking-caps);text-transform:uppercase;color:var(--color-text-tertiary);padding:6px 10px var(--space-1);font-weight:var(--weight-bold)}
+.mhead{font-size:var(--text-xs);color:var(--color-text-tertiary);padding:6px 10px var(--space-1);font-weight:var(--weight-bold)}
 .tpop{padding:var(--space-3);width:330px}
 .tpop label{display:block;font-size:var(--text-sm);color:var(--color-text-secondary);margin:0 0 var(--space-1)}
 .tpop input{width:100%;margin-bottom:10px}
 .tpop .row2{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.modal-back{position:fixed;inset:0;z-index:var(--z-modal);background:var(--color-scrim);backdrop-filter:blur(2px);display:grid;place-items:center;padding:var(--space-5)}
+.modal-back{position:fixed;inset:0;z-index:var(--z-modal);background:var(--color-scrim);display:grid;place-items:center;padding:var(--space-5)}
 .modal{width:min(560px,100%);max-height:88vh;overflow:auto;background:var(--color-surface-1);border:1px solid var(--color-border);border-radius:var(--radius-xl);box-shadow:var(--shadow-lg);padding:var(--space-5) 22px}
 .modal.wide{width:min(760px,100%)}
 .modal h2{margin:0 0 var(--space-1);font-size:var(--text-xl);letter-spacing:-.01em}
@@ -311,7 +311,7 @@ pre.xml{margin:0;padding:var(--space-3) var(--space-3);background:var(--color-su
 .help-grid{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:var(--text-base);align-items:center}
 .help-grid>:nth-child(odd){justify-self:start}
 .help-grid kbd{font-size:var(--text-xs);border:1px solid var(--color-border);border-bottom-width:2px;border-radius:var(--radius-sm);padding:1px 6px;background:var(--color-surface-2);white-space:nowrap}
-.help h4{margin:var(--space-4) 0 var(--space-2);font-size:var(--text-sm);text-transform:uppercase;letter-spacing:.06em;color:var(--color-text-tertiary)}
+.help h4{margin:var(--space-4) 0 var(--space-2);font-size:var(--text-sm);color:var(--color-text-tertiary)}
 .help p{margin:0 0 var(--space-2);color:var(--color-text-secondary);line-height:var(--leading-relaxed)}
 .help code{background:var(--color-surface-3);padding:1px var(--space-1);border-radius:var(--radius-sm);font-size:var(--text-sm)}
 .toasts{position:fixed;right:16px;bottom:36px;z-index:var(--z-toast);display:flex;flex-direction:column;gap:var(--space-2);align-items:flex-end}
@@ -489,8 +489,8 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
 .empty{background:var(--color-bg)}
 .empty-card{width:min(560px,100%);padding:var(--space-8) var(--space-6);border:1.5px dashed transparent;background:transparent;border-radius:var(--radius-xl);transition:border-color var(--duration-normal) var(--ease-standard),background var(--duration-normal) var(--ease-standard)}
 .empty-card.drag{border-color:var(--color-accent);background:var(--color-accent-soft)}
-.empty-media{width:48px;height:48px;margin:0 auto var(--space-4);display:grid;place-items:center;border-radius:var(--radius-lg);background:var(--color-surface-3);color:var(--color-text)}
-.empty-media .ic{width:22px;height:22px}
+.empty-fig{width:min(340px,100%);height:172px;margin:0 auto var(--space-4);overflow:hidden}
+.empty-fig>div{width:340px;margin:-52px 0 0;left:50%;transform:translateX(-50%);--hairline-plate:var(--color-bg);--hairline-hi:var(--color-accent);--hairline-edge:var(--color-text-tertiary);--hairline-mid:var(--color-border-strong);--hairline-lo:var(--color-border)}
 .empty h1{font-size:var(--text-xl);font-weight:var(--weight-semibold);letter-spacing:-.015em;margin:0 0 var(--space-2)}
 .empty p{font-size:var(--text-sm);max-width:480px;margin:0 auto var(--space-6);line-height:var(--leading-relaxed)}
 .empty p code{font-size:var(--text-xs)}
@@ -522,4 +522,56 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
 /* support link: quiet, same weight as the other footer links */
 .toast.support a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 a.icon-btn{text-decoration:none}
-.support-btn:hover{color:#e0457b}
+
+/* =========================================================================
+   4.6: quieter chrome, louder problems. Colour marks what needs a look
+   (critical, error, warning, audit failure); routine levels keep a coloured
+   dot and plain text. Counts use the interface font with tabular figures;
+   the monospaced font is for log data only.
+   ========================================================================= */
+/* section titles */
+.sec{margin-bottom:var(--space-5)}
+.sec h3,.help h4,.mhead{font-size:var(--text-sm);font-weight:var(--weight-semibold);color:var(--color-text-secondary)}
+.sec h3{margin:0 var(--space-2) var(--space-2)}
+.fg small{font-weight:var(--weight-regular)}
+/* log summary: rows on the pane itself, not a card inside it */
+.side .card{background:none;border:0;border-radius:0;padding:0 var(--space-2)}
+.side .kv{row-gap:6px}
+/* levels */
+.lvl .sw{width:8px;height:8px;border-radius:50%}
+.lvl.zero{opacity:1;color:var(--color-text-tertiary)}
+.lvl.zero .sw{opacity:.4}
+.lvl .n,.fi .n,.src .n,.mopt .meta,.counts .pill,.search .count,.sb-right,.tl-tip .r{font-family:var(--font-sans);font-size:var(--text-sm);font-variant-numeric:tabular-nums}
+.lv.l4,.lv.l5,.lv.audit-ok{color:var(--color-text-secondary);font-weight:var(--weight-regular)}
+.lv.l4 i{background:var(--color-sev-info)}.lv.l5 i{background:var(--color-sev-verbose)}.lv.audit-ok i{background:var(--color-audit-success)}
+/* facets: the share is a thin line under the row, so only a chosen row looks chosen */
+.facet{gap:var(--space-0)}
+.fi .bg{top:auto;bottom:0;left:var(--space-2);max-width:calc(100% - 16px);height:2px;border-radius:1px;background:var(--color-border-strong);opacity:.55}
+.fi.on .bg{background:var(--color-accent)}
+/* merged view: the stripe carries the log's colour */
+.row .stripe{top:0;bottom:0;border-radius:0}
+.srcchip{font-weight:var(--weight-regular)}
+/* counts above the table */
+.counts{gap:var(--space-3)}
+.counts .pill{background:none;padding:0;border-radius:0}
+.tablebar{padding:var(--space-2) var(--space-3) var(--space-2) var(--space-4)}
+/* timeline: room for one lane per log in a merged view */
+.timeline{height:calc(74px + var(--lanes,0px))}
+.timeline canvas{height:calc(58px + var(--lanes,0px))}
+/* narrow filter bar: icons only; names stay in tooltips and for screen readers */
+.filters.tight .chip>.lbl,.filters.tight #fClear>.lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.filters.tight .chip,.filters.tight #fClear{position:relative;width:var(--control-md);height:var(--control-md);padding:0;justify-content:center}
+.filters.tight .chip .badge{position:absolute;top:-6px;right:-6px}
+.filters.tight .search{flex-basis:160px;min-width:140px}
+.filters.tight .search kbd{display:none}
+.filters.tight .field.w-id{flex-basis:96px}
+/* long dialogs: the buttons stay in reach */
+.modal.wide{padding-bottom:0}
+.modal.wide .foot{position:sticky;bottom:0;margin:var(--space-4) -22px 0;padding:var(--space-3) 22px;background:var(--color-surface-1);border-top:1px solid var(--color-border)}
+/* phone-width windows */
+.statusbar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.sb-right{flex:none}
+@media (max-width:480px){
+  .brand-ver,.sb-right{display:none}
+  .counts .pill:not(.text-error):not(.text-warning):not(.text-audit-failure){display:none}
+}
