@@ -1210,8 +1210,8 @@ $("btnExport").onclick = () => {
 /* ---- ticket-ready Markdown: a short header (scope, filters, span, counts)
    and a table of Time · Source · Event ID · Level · Provider · Message. */
 const MD_MAX = 500;
-// Markdown drops a backslash that stands before punctuation, so \\server would lose one: those are doubled.
-const mdCell = v => String(v ?? "").replace(/\s+/g, " ").replace(/\\(?=[!-/:-@[-`{-~])/g, "\\\\").replace(/\|/g, "\\|").trim();
+// Escapes | (it ends a table cell) and any backslash before punctuation, which Markdown would drop: \\server would lose one.
+const mdCell = v => String(v ?? "").replace(/\s+/g, " ").replace(/\\(?=[!-/:-@[-`{-~])|\|/g, "\\$&").trim();
 function mdTable(rows) {
   const tz = S.tz === "utc" ? "UTC" : "local";
   const head = `| Time (${tz}) | Source | Event ID | Level | Provider | Message |\n|---|---|---:|---|---|---|`;
