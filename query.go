@@ -67,8 +67,15 @@ type Count struct {
 type Histogram struct {
 	Start  int64      `json:"start"` // unix ms
 	End    int64      `json:"end"`
-	Bucket float64    `json:"bucket"` // ms per bucket
-	Series [4][]int32 `json:"series"` // critical+error, warning, information, verbose
+	Bucket float64    `json:"bucket"`          // ms per bucket
+	Series [4][]int32 `json:"series"`          // critical+error, warning, information, verbose
+	Lanes  []Lane     `json:"lanes,omitempty"` // events per log, when several are merged
+}
+
+// Lane is one log's share of the histogram, bucket by bucket.
+type Lane struct {
+	Log uint16  `json:"log"`
+	N   []int32 `json:"n"`
 }
 
 type Stats struct {
@@ -603,8 +610,17 @@ func run(q *Query, logs []*Log) (*Result, error) {
 		for s := 0; s < 4; s++ {
 			h.Series[s] = make([]int32, histBuckets)
 		}
+		lane := map[uint16][]int32{}
+		if len(logs) > 1 {
+			for _, l := range logs {
+				n := make([]int32, histBuckets)
+				lane[l.ID] = n
+				h.Lanes = append(h.Lanes, Lane{Log: l.ID, N: n})
+			}
+		}
 		for i := range parts {
 			p := &parts[i]
+			ln := lane[segs[i].l.ID]
 			for j, t := range p.base {
 				bi := int(float64(t-mn) / bucket)
 				if bi >= histBuckets {
@@ -622,6 +638,9 @@ func run(q *Query, logs []*Log) (*Result, error) {
 					si = 3
 				}
 				h.Series[si][bi]++
+				if ln != nil {
+					ln[bi]++
+				}
 			}
 		}
 		h.Start = mn / 1e6

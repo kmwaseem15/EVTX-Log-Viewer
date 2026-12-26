@@ -32,9 +32,9 @@
   --leading-normal:1.4;
   --leading-relaxed:1.55;
   --weight-regular:400;
-  --weight-medium:550;
-  --weight-semibold:650;
-  --weight-bold:700;
+  --weight-medium:500;
+  --weight-semibold:600;
+  --weight-bold:600;
   --tracking-caps:.08em;
 
   /* ---- spacing (4px grid; 2px hairline) ---- */

@@ -1,6 +1,6 @@
 # EVTX Log Viewer — Architecture & Technical Reference
 
-> **Version:** 4.5.0 · **Document revision:** 2026-12-24 · **Platform:** Windows 10 (1803+) / 11 / Server 2016+, x64
+> **Version:** 4.6.0 · **Document revision:** 2026-12-24 · **Platform:** Windows 10 (1803+) / 11 / Server 2016+, x64
 > **Form factor:** one windowless EXE (~9.2 MB) that serves a private web UI on `127.0.0.1`
 > **Language:** Go 1.26+ (standard library only) · vanilla HTML / CSS / JavaScript (no frameworks, no build step for the UI)
 > **Source of truth:** [github.com/kmwaseem15/EVTX-Log-Viewer](https://github.com/kmwaseem15/EVTX-Log-Viewer) (Apache-2.0) · release packages contain the same tree under `source/` · **Expected EXE SHA-256 (Go 1.27.5):** `a0be576a139c54ad384174867f9620168edda5990513340f5599ac970b7c6331`
@@ -192,6 +192,8 @@ EVTX_Log_Viewer_v4/
         ├── app.css                   Components and layout
         ├── ui.js                     Shared UI module (theme, toasts, dialogs, shortcuts, prefs)
         ├── app.js                    Application logic
+        ├── figure.js                 Start-page line figure (module; decoration only)
+        ├── vendor/hairline.js        Hairline drawing engine for figure.js (MIT, unchanged)
         ├── guide.html                Built white paper (served at /guide.html)
         ├── styleguide.html           Developer-only component gallery (not linked)
         ├── favicon.svg
@@ -514,7 +516,7 @@ There are no nested locks: no code path holds one of these while acquiring anoth
 <link rel="stylesheet" href="app.css">      <!-- 2. components + layout -->
 <script src="/api/prefs.js"></script>      <!-- 3. restores saved preferences into localStorage (cookie-authenticated) -->
 <script src="ui.js"></script>               <!-- 4. shared module: esc, pref, Theme, toast, modal, Shortcuts -->
-<script src="app.js"></script>              <!-- 5. application: fetches the request token, then boots -->
+<script src="app.js"></script>              <!-- 5. application: fetches the request token, then boots. figure.js then draws the start page's line figure -->
 ```
 
 There are no frameworks or bundlers. Everything is embedded in the EXE and served from the same origin, which the CSP requires. `app.js` (~1,630 lines) is deliberately still one classic script; see [ADR-7](#23-design-decisions-adrs).
@@ -1130,6 +1132,10 @@ Use only tokens from `tokens.css`; put styles in `app.css`; add the component to
 - Reset filters / Reset session; one Add files… entry point; hideable side panel (`S`, `Ctrl+K`, `Ctrl+B`).
 - Design-system pass: `tokens.css`, `ui.js`, ARIA tabs and dialogs, state components, click-to-copy IDs, style guide page.
 - Merge fixes: redrawn merge icon; merged view refreshes when a still-parsing source finishes (cache race fixed); "1 log" pluralisation.
+
+**v4.6.0: source lanes, readable merged view, quieter interface**
+
+`Histogram.Lanes` holds one count array per log when several are merged; `drawHist()` draws them under the bars. `Event.dataPreview()` leaves empty, `-`, GUID and `UtcTime` fields out of the table's Message text only. The Message column comes before Computer and Record ID. The filter bar has a third, icon-only state (`.filters.tight`). `figure.js` draws the start-page figure on the unchanged Hairline engine.
 
 **v4.5.0 — new icon, current Go, protected payment details**
 

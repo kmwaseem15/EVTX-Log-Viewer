@@ -99,7 +99,8 @@ function modal(html, wide, opts = {}) {
   box.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeModal());
   Modal.onClose = opts.onClose || null;
   const first = box.querySelector("[autofocus]") || box.querySelector("input:not([type=checkbox]),select,button.primary") || box.querySelector(FOCUSABLE);
-  setTimeout(() => (first || box).focus(), 30);
+  box.scrollTop = 0; // long dialogs open at their title, even when the main button is at the end
+  setTimeout(() => (first || box).focus({ preventScroll: true }), 30);
 }
 function closeModal() {
   const back = document.getElementById("modalBack"); if (back.classList.contains("hidden")) return;

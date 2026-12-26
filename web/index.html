@@ -47,9 +47,9 @@
   <!-- ============ Empty state ============ -->
   <section class="empty" id="empty">
     <div class="empty-card">
-      <div class="empty-media" aria-hidden="true"><svg class="ic"><use href="#i-upload"/></svg></div>
+      <div class="empty-fig" aria-hidden="true"><div id="emptyFig"></div></div>
       <h1>Open event logs</h1>
-      <p>Add <code>.evtx</code> files or <code>.zip</code> archives, or drop them anywhere in this window. Each log opens in its own tab, and any of them can be merged into one timeline.</p>
+      <p>Drop <code>.evtx</code> files or <code>.zip</code> archives anywhere in this window. Each log gets its own tab, and you can merge any of them into one timeline.</p>
       <div class="empty-actions">
         <button class="btn primary" id="emptyBrowse"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Add files…<kbd>Ctrl+O</kbd></button>
         <button class="btn outline" id="emptyPC"><svg class="ic" aria-hidden="true"><use href="#i-pc"/></svg>Read from this PC…</button>
@@ -93,10 +93,10 @@
           <input class="field" id="fChan" placeholder="Channel" aria-label="Channel" autocomplete="off" spellcheck="false" title="Contains. Comma = OR, prefix ! to exclude">
           <input class="field" id="fUser" placeholder="User SID" aria-label="User SID" autocomplete="off" spellcheck="false" title="Contains. Comma = OR, prefix ! to exclude">
         </div>
-        <button class="chip more" id="fMore" aria-controls="fAdv" aria-expanded="false" title="Provider, Computer, Channel and User filters"><svg class="ic" aria-hidden="true"><use href="#i-filter"/></svg>More filters<span class="badge hidden" id="fMoreBadge"></span></button>
-        <button class="chip" id="fTime" title="Time range"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span id="fTimeLbl">Any time</span></button>
-        <button class="chip" id="btnPresets" title="Filter presets for common investigations, and your own saved filters"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg>Presets</button>
-        <button class="btn sm reset" id="fClear" title="Reset every filter on this tab (Ctrl+Backspace)"><svg class="ic" aria-hidden="true"><use href="#i-reset"/></svg>Reset filters</button>
+        <button class="chip more" id="fMore" aria-label="More filters" aria-controls="fAdv" aria-expanded="false" title="Provider, Computer, Channel and User filters"><svg class="ic" aria-hidden="true"><use href="#i-filter"/></svg><span class="lbl">More filters</span><span class="badge hidden" id="fMoreBadge"></span></button>
+        <button class="chip" id="fTime" title="Time range"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span class="lbl" id="fTimeLbl">Any time</span></button>
+        <button class="chip" id="btnPresets" aria-label="Presets" title="Filter presets for common investigations, and your own saved filters"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Presets</span></button>
+        <button class="btn sm reset" id="fClear" aria-label="Reset filters" title="Reset every filter on this tab (Ctrl+Backspace)"><svg class="ic" aria-hidden="true"><use href="#i-reset"/></svg><span class="lbl">Reset filters</span></button>
       </div>
       <div class="filter-err hidden" id="filterErr"></div>
 
@@ -152,7 +152,6 @@
 <!-- icon sprite -->
 <svg class="sprite" width="0" height="0" aria-hidden="true">
   <defs>
-    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 14v3.5A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5V14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
     <symbol id="i-pc" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 20h8M12 16v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
     <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
@@ -184,6 +183,8 @@
 </svg>
 <script src="/api/prefs.js"></script>
 <script src="ui.js"></script>
+<script src="vendor/hairline.js"></script>
 <script src="app.js"></script>
+<script type="module" src="figure.js"></script>
 </body>
 </html>

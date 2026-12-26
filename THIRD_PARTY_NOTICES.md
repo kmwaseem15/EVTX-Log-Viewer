@@ -8,6 +8,7 @@
 | Inter typeface | Interface text | SIL Open Font License 1.1 | Copyright 2016 The Inter Project Authors (github.com/rsms/inter) |
 | JetBrains Mono typeface | Monospaced text (times, IDs, XML) | SIL Open Font License 1.1 | Copyright 2020 The JetBrains Mono Project Authors (github.com/JetBrains/JetBrainsMono) |
 | QR Code Generator for JavaScript (`vendor/qrcode.js`, v1.4.4) | Drawing the UPI QR code on the Support page, locally | MIT (below) | Copyright (c) 2009 Kazuhiko Arase |
+| Hairline drawing engine (`vendor/hairline.js`) | The line figure on the start page, drawn locally | MIT (below) | Copyright (c) 2026 Lucas Marques (github.com/lucasmarkes/hairline) |
 
 **Windows Event Log API** (`wevtapi.dll`): on Windows, the app calls this system library, which is part of Microsoft Windows, to read logs and render messages. The library is **not** distributed with the app.
 
@@ -56,6 +57,28 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 The word "QR Code" is a registered trademark of DENSO WAVE INCORPORATED.
+
+## Hairline: MIT License
+
+Copyright (c) 2026 Lucas Marques
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 
 ## Inter and JetBrains Mono: SIL Open Font License 1.1
 

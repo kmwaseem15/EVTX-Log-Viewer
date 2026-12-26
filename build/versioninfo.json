@@ -2,13 +2,13 @@
   "FixedFileInfo": {
     "FileVersion": {
       "Major": 4,
-      "Minor": 5,
+      "Minor": 6,
       "Patch": 0,
       "Build": 0
     },
     "ProductVersion": {
       "Major": 4,
-      "Minor": 5,
+      "Minor": 6,
       "Patch": 0,
       "Build": 0
     }
@@ -17,11 +17,11 @@
     "Comments": "Portable Windows Event Log (EVTX) viewer. Runs a private web UI on 127.0.0.1. https://github.com/kmwaseem15/EVTX-Log-Viewer",
     "CompanyName": "Khan Waseem",
     "FileDescription": "EVTX Log Viewer",
-    "FileVersion": "4.5.0.0",
+    "FileVersion": "4.6.0.0",
     "InternalName": "EVTX_Log_Viewer",
     "LegalCopyright": "Copyright (c) 2026 Khan Waseem. Licensed under Apache-2.0.",
     "OriginalFilename": "EVTX_Log_Viewer.exe",
     "ProductName": "EVTX Log Viewer",
-    "ProductVersion": "4.5.0"
+    "ProductVersion": "4.6.0"
   }
 }
