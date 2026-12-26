@@ -1,6 +1,6 @@
 <!-- Images use pinned jsDelivr links, not relative paths: some networks block raw.githubusercontent.com. See docs/PUBLISHING.md, section 5. -->
 <p align="center">
-  <img src="https://cdn.jsdelivr.net/gh/kmwaseem15/EVTX-Log-Viewer@7d793d127b2074ab651febf7b3b971c8311a89cf/build/app.png" alt="EVTX Log Viewer icon" width="96" height="96">
+  <img src="https://cdn.jsdelivr.net/gh/kmwaseem15/EVTX-Log-Viewer@3b1d979f45289a69ea12cdaab531207584ede9b2/build/app.png" alt="EVTX Log Viewer icon" width="96" height="96">
 </p>
 
 <h1 align="center">EVTX Log Viewer</h1>
@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <img src="https://cdn.jsdelivr.net/gh/kmwaseem15/EVTX-Log-Viewer@7d793d127b2074ab651febf7b3b971c8311a89cf/docs/images/workspace-dark.png" alt="EVTX Log Viewer workspace with a log open, filters, timeline and event grid" width="900">
+  <img src="https://cdn.jsdelivr.net/gh/kmwaseem15/EVTX-Log-Viewer@3b1d979f45289a69ea12cdaab531207584ede9b2/docs/images/workspace-dark.png" alt="EVTX Log Viewer workspace with a log open, filters, timeline and event grid" width="900">
 </p>
 
 ## Why
@@ -116,7 +116,7 @@ EVTX Log Viewer is free and open source, with no ads, no tracking and no paid ti
 
 <table>
 <tr>
-<td width="210" align="center"><img src="https://cdn.jsdelivr.net/gh/kmwaseem15/EVTX-Log-Viewer@7d793d127b2074ab651febf7b3b971c8311a89cf/docs/images/support-upi.png" alt="UPI QR code to support EVTX Log Viewer" width="190"></td>
+<td width="210" align="center"><img src="https://cdn.jsdelivr.net/gh/kmwaseem15/EVTX-Log-Viewer@3b1d979f45289a69ea12cdaab531207584ede9b2/docs/images/support-upi.png" alt="UPI QR code to support EVTX Log Viewer" width="190"></td>
 <td>
 
 **UPI (India):** scan with Google Pay, PhonePe, Paytm, BHIM or your bank's app. Before you pay, check that the app names **Khan Waseem** as the receiver.
