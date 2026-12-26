@@ -387,9 +387,19 @@ func (s *Server) hChannels(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, map[string]any{"channels": s.chList, "available": apiAvailable(), "admin": isAdmin()})
 }
 
+// logID reads a log number from a request. Anything that is not a valid number
+// gives 0, which no log has, so an out-of-range value can never wrap round to
+// another log.
+func logID(v string) uint16 {
+	n, err := strconv.ParseUint(v, 10, 16)
+	if err != nil {
+		return 0
+	}
+	return uint16(n)
+}
+
 func (s *Server) hRemove(w http.ResponseWriter, r *http.Request) {
-	id, _ := strconv.Atoi(r.URL.Query().Get("id"))
-	s.store.Remove(uint16(id))
+	s.store.Remove(logID(r.URL.Query().Get("id")))
 	s.cache.clear()
 	writeJSON(w, map[string]bool{"ok": true})
 }
@@ -412,9 +422,9 @@ func (s *Server) hReset(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) hRename(w http.ResponseWriter, r *http.Request) {
-	id, _ := strconv.Atoi(r.URL.Query().Get("id"))
+	id := logID(r.URL.Query().Get("id"))
 	name := strings.TrimSpace(r.URL.Query().Get("name"))
-	if l := s.store.Get(uint16(id)); l != nil && name != "" {
+	if l := s.store.Get(id); l != nil && name != "" {
 		l.mu.Lock()
 		l.Name = name
 		l.mu.Unlock()
@@ -548,15 +558,13 @@ func (s *Server) hRows(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	off, _ := strconv.Atoi(q.Get("offset"))
+	off = max(off, 0)
 	lim, _ := strconv.Atoi(q.Get("limit"))
 	if lim <= 0 || lim > 5000 {
 		lim = 500
 	}
 	rows := make([]rowJSON, 0, lim)
 	for i := off; i < off+lim && i < len(res.Refs); i++ {
-		if i < 0 {
-			continue
-		}
 		rows = append(rows, toRow(res.Refs[i].ev()))
 	}
 	writeJSON(w, map[string]any{"offset": off, "rows": rows})
@@ -564,9 +572,11 @@ func (s *Server) hRows(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) hEvent(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
-	lid, _ := strconv.Atoi(q.Get("log"))
-	seq, _ := strconv.Atoi(q.Get("seq"))
-	l := s.store.Get(uint16(lid))
+	seq, err := strconv.Atoi(q.Get("seq"))
+	if err != nil {
+		seq = -1
+	}
+	l := s.store.Get(logID(q.Get("log")))
 	if l == nil {
 		httpErr(w, 404, "event not found")
 		return

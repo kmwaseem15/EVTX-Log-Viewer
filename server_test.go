@@ -358,3 +358,45 @@ func TestExportRecomputesEvictedResult(t *testing.T) {
 		t.Errorf("without q: %d", r.StatusCode)
 	}
 }
+
+// A log number too big for the ID type must match nothing. It used to wrap
+// round, so 65537 closed or renamed log 1.
+func TestOutOfRangeLogIDMatchesNothing(t *testing.T) {
+	e := newEnv(t)
+	l := e.addReady("first", []Event{{EventID: 1, Level: 4}})
+	wrapped := fmt.Sprint(int(l.ID) + 1<<16)
+	for _, id := range []string{wrapped, "-1", "x", ""} {
+		e.do("POST", "/api/remove?id="+id, both, nil)
+		e.do("POST", "/api/rename?id="+id+"&name=changed", both, nil)
+		if r := e.do("GET", "/api/event?log="+id+"&seq=0", both, nil); r.StatusCode != 404 {
+			t.Errorf("event of log %q: status %d, want 404", id, r.StatusCode)
+		}
+	}
+	got := e.srv.store.Get(l.ID)
+	if got == nil || got.Name != "first" {
+		t.Fatalf("log 1 was changed by a request for another number: %+v", got)
+	}
+	if r := e.do("GET", fmt.Sprintf("/api/event?log=%d&seq=0", l.ID), both, nil); r.StatusCode != 200 {
+		t.Errorf("valid event: status %d", r.StatusCode)
+	}
+	if r := e.do("GET", fmt.Sprintf("/api/event?log=%d&seq=x", l.ID), both, nil); r.StatusCode != 404 {
+		t.Errorf("invalid sequence number: status %d, want 404", r.StatusCode)
+	}
+}
+
+// A level that does not fit must not turn into another one (258 became Error).
+func TestOutOfRangeLevelIsNotAnotherLevel(t *testing.T) {
+	const x = `<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event"><System><Provider Name="P"/><EventID>7</EventID><Level>%s</Level></System></Event>`
+	for in, want := range map[string]uint8{"2": 2, "258": 0, "-254": 0} {
+		var a, b Event
+		if err := decodeEventXML(fmt.Sprintf(x, in), &a, newInterner()); err != nil {
+			t.Fatal(err)
+		}
+		if err := decodeEventXMLStd(fmt.Sprintf(x, in), &b); err != nil {
+			t.Fatal(err)
+		}
+		if a.Level != want || b.Level != want {
+			t.Errorf("level %s read as %d and %d, want %d", in, a.Level, b.Level, want)
+		}
+	}
+}

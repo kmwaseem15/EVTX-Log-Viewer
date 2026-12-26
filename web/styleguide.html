@@ -47,7 +47,8 @@ if (!qs.get("theme")) {
   document.body.style.overflow = "hidden";
   root.innerHTML = `<div class="sg-split"><iframe title="Light theme" src="styleguide.html?theme=light"></iframe><iframe title="Dark theme" src="styleguide.html?theme=dark"></iframe></div>`;
 } else {
-  document.documentElement.dataset.theme = qs.get("theme");
+  const theme = qs.get("theme") === "dark" ? "dark" : "light";
+  document.documentElement.dataset.theme = theme;
   const sw = names => names.map(n => `<div class="sg-sw" style="--v:var(${n})"><i></i><span>${n}</span></div>`).join("");
   const colors = {
     "Surfaces": ["--color-bg", "--color-surface-1", "--color-surface-2", "--color-surface-3", "--color-surface-4"],
@@ -62,7 +63,7 @@ if (!qs.get("theme")) {
   const sizes = ["xs", "sm", "base", "md", "lg", "xl", "2xl"];
   const spaces = [0, 1, 2, 3, 4, 5, 6, 8, 10, 16];
   root.innerHTML = `<div class="sg">
-    <h1>EVTX Log Viewer — style guide (${qs.get("theme")})</h1><p class="hint">Developer reference. All values come from tokens.css.</p>
+    <h1>EVTX Log Viewer — style guide (${theme})</h1><p class="hint">Developer reference. All values come from tokens.css.</p>
     ${Object.entries(colors).map(([k, v]) => `<h2>${k}</h2><div class="sg-row">${sw(v)}</div>`).join("")}
     <h2>Type scale</h2>${sizes.map(z => `<div style="font-size:var(--text-${z})">--text-${z} · The quick brown fox · <span class="mono">4624 0x8020000000000000</span></div>`).join("")}
     <h2>Spacing (4px grid)</h2>${spaces.map(n => `<div class="sg-space hint">--space-${n} <i style="width:var(--space-${n})"></i></div>`).join("")}
