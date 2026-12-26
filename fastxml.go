@@ -270,7 +270,7 @@ func (p *evParser) closeElem(f *xframe, depth int) {
 		case "Version":
 			e.Version = in.get(t)
 		case "Level":
-			if v, err := strconv.Atoi(t); err == nil {
+			if v, err := strconv.ParseUint(t, 10, 8); err == nil {
 				e.Level = uint8(v)
 			}
 		case "Task":

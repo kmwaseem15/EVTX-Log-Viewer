@@ -2,6 +2,14 @@
 
 Notable changes in each release. Versions follow [semantic versioning](https://semver.org).
 
+## 4.6.1 (26 December 2026)
+
+### Fixed
+- An event with an invalid level number could be shown as another level, for example 258 as Error. Such numbers are now ignored.
+- A request with a log number that is out of range is now rejected. It could reach another open log.
+- "Copy as Markdown" lost a backslash from network paths such as `\\server\share`.
+- The developer style guide page put text from its address into the page. The app's script rules already stopped it from running code.
+
 ## 4.6.0 (26 December 2026)
 
 ### New

@@ -1,6 +1,6 @@
 # EVTX Log Viewer — Architecture & Technical Reference
 
-> **Version:** 4.6.0 · **Document revision:** 2026-12-24 · **Platform:** Windows 10 (1803+) / 11 / Server 2016+, x64
+> **Version:** 4.6.1 · **Document revision:** 2026-12-24 · **Platform:** Windows 10 (1803+) / 11 / Server 2016+, x64
 > **Form factor:** one windowless EXE (~9.2 MB) that serves a private web UI on `127.0.0.1`
 > **Language:** Go 1.26+ (standard library only) · vanilla HTML / CSS / JavaScript (no frameworks, no build step for the UI)
 > **Source of truth:** [github.com/kmwaseem15/EVTX-Log-Viewer](https://github.com/kmwaseem15/EVTX-Log-Viewer) (Apache-2.0) · release packages contain the same tree under `source/` · **Expected EXE SHA-256 (Go 1.27.5):** `a0be576a139c54ad384174867f9620168edda5990513340f5599ac970b7c6331`

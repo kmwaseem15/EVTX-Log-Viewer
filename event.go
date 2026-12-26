@@ -174,7 +174,7 @@ func decodeEventXMLStd(raw string, e *Event) error {
 	if id, err := strconv.ParseUint(strings.TrimSpace(s.EventID), 10, 32); err == nil {
 		e.EventID = uint32(id)
 	}
-	if lv, err := strconv.Atoi(strings.TrimSpace(s.Level)); err == nil {
+	if lv, err := strconv.ParseUint(strings.TrimSpace(s.Level), 10, 8); err == nil {
 		e.Level = uint8(lv)
 	}
 	e.Version = s.Version

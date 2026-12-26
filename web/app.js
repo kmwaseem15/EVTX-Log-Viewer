@@ -1210,13 +1210,14 @@ $("btnExport").onclick = () => {
 /* ---- ticket-ready Markdown: a short header (scope, filters, span, counts)
    and a table of Time · Source · Event ID · Level · Provider · Message. */
 const MD_MAX = 500;
-const mdCell = v => String(v ?? "").replace(/\s+/g, " ").replace(/\|/g, "\\|").trim();
+// Markdown drops a backslash that stands before punctuation, so \\server would lose one: those are doubled.
+const mdCell = v => String(v ?? "").replace(/\s+/g, " ").replace(/\\(?=[!-/:-@[-`{-~])/g, "\\\\").replace(/\|/g, "\\|").trim();
 function mdTable(rows) {
   const tz = S.tz === "utc" ? "UTC" : "local";
   const head = `| Time (${tz}) | Source | Event ID | Level | Provider | Message |\n|---|---|---:|---|---|---|`;
   return head + "\n" + rows.map(r => {
-    const msg = mdCell(r.m); 
-    return `| ${fmtTime(r.ms, r.t)} | ${mdCell(logName(r.l))} | ${r.id} | ${levelName(r)} | ${mdCell(r.p)} | ${msg.length > 160 ? msg.slice(0, 157) + "…" : msg} |`;
+    const msg = String(r.m ?? "").replace(/\s+/g, " ").trim();
+    return `| ${fmtTime(r.ms, r.t)} | ${mdCell(logName(r.l))} | ${r.id} | ${levelName(r)} | ${mdCell(r.p)} | ${mdCell(msg.length > 160 ? msg.slice(0, 157) + "…" : msg)} |`;
   }).join("\n");
 }
 function filterSummary(f) {
