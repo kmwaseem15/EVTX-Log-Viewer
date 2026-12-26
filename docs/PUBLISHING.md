@@ -74,3 +74,4 @@ More visibility also helps the next application for free code signing ([CODE_SIG
 - **winget:** submit the release zip with `wingetcreate new <zip URL>`. Users can then run `winget install`.
 - **Lists:** open pull requests to *awesome-incident-response* and *awesome-forensics*.
 - **Communities:** post in r/computerforensics and r/sysadmin with a screenshot and one concrete use, and follow each community's rules on self-promotion.
+
